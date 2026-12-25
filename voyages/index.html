@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes voyages</title>
+<meta name="claude:search" content="Application de voyage pour toutes les destinations : un globe terrestre réaliste montre les voyages faits et à venir, et chaque voyage a son album photo partagé avec des amis, ses anecdotes écrites par Claude, son montage vidéo rythmé pour les réseaux sociaux et son carnet (valise, programme, budget, infos pratiques). Pensée pour le téléphone. Aussi appelée journal ou carnet de voyage.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#040a18"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#040a18;--ink:#fff;--soft:#afc0e0;--line:#213a68;--field:#0c1c3a;--alt:#1d3767;--sea:#1766f5;--on:#fff;--jaune:#ffd21f;--coral:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p,ul{margin:0}h1{font-size:34px;font-weight:800;line-height:1.05}h2{font-size:26px;font-weight:800;line-height:1.1}h3{font-size:18px;font-weight:700}
+ul{list-style:none;padding:0}a{color:#6db4ff}
+.wrap{max-width:760px;margin:auto;padding:24px 16px}.wrap>*+*{margin-top:18px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px}
+textarea{font:inherit;color:inherit;border-radius:10px;resize:vertical}#rl a{flex:none;background:var(--sea);color:var(--on);font-weight:700;border-radius:10px;padding:10px 16px;text-decoration:none}input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+button{border:0;background:var(--sea);color:var(--on);font-weight:700;padding:8px 16px;cursor:pointer}
+button.x{background:none;color:var(--soft);padding:0;width:44px;flex:none}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--soft)}label>*{margin-top:4px;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{background:var(--field);border-radius:16px;padding:16px}form.box{display:grid;gap:12px}
+.row{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);min-height:52px}.row>.g{flex:1;overflow-wrap:anywhere}
+small{font-size:14px;color:var(--soft)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#02060f;position:relative;overflow:hidden;color:#fff;height:min(72vh,600px);touch-action:pan-y}
+header.plein{height:calc(100vh - 210px);min-height:420px;touch-action:none}
+header canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.cd{position:absolute;left:0;right:0;top:calc(20px + env(safe-area-inset-top,0px));padding:0 20px;pointer-events:none;text-shadow:0 1px 12px #02060f}
+.cd h1{font-size:clamp(40px,12vw,64px);overflow-wrap:anywhere}.cd b{font-size:22px;font-weight:700;color:#ffd21f}.cd span{font-weight:500}
+.plein .cd h1{font-size:34px}
+#pts button{position:absolute;left:0;top:0;width:44px;min-height:44px;height:44px;margin:-22px 0 0 -22px;padding:0;background:none;color:#fff}
+#pts button::before{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #02060f99,0 0 16px 4px var(--c)}
+#pts button.on::after{content:"";position:absolute;inset:8px;border-radius:50%;border:2px solid var(--c);animation:onde 2s ease-out infinite}
+@keyframes onde{from{transform:scale(.6);opacity:1}to{transform:scale(1.9);opacity:0}}
+#pts span{position:absolute;left:34px;top:12px;white-space:nowrap;font:700 14px/20px Rubik,sans-serif;text-shadow:0 0 6px #02060f,0 0 3px #02060f}
+#pts button.ph::before{inset:18px;box-shadow:none}
+.gz{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}.gz button{width:44px;padding:0;background:#0a1a2ecc;color:#fff;font-size:22px}
+</style>
+<header id="hero"><canvas id="terre" aria-label="Globe terrestre avec vos voyages" role="img"></canvas><div id="pts"></div>
+<div class="cd"><h1 id="hdest">Mes voyages</h1><span id="dates"></span><br><b id="count"></b> <span id="countl"></span></div>
+<div class="gz" id="gz"><button id="g-plus" aria-label="Rapprocher">+</button><button id="g-moins" aria-label="Éloigner">−</button></div></header>
+
+<main class="wrap" id="p-accueil">
+<style>.next{display:flex;justify-content:space-between;gap:12px;align-items:center}.next b{font-size:30px;color:var(--coral)}.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--coral)}</style>
+<style>#vs button{flex:none;background:var(--field);color:var(--ink);font-weight:500}#vs [aria-current]{background:var(--sea);color:var(--on);font-weight:700}#vs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}</style>
+<div id="vs" aria-label="Mes voyages"></div>
+<form id="fn" class="box" hidden><h2>Nouveau voyage</h2><label>Destination<input id="n-dest" required placeholder="Ville ou région"></label><label>Pays<input id="n-pays"></label><div class="two"><label>Départ<input type="date" id="n-dep" required></label><label>Retour<input type="date" id="n-ret" required></label></div><label>Ambiance<select id="n-decor"><option value="mer">Mer</option><option value="ville">Ville</option><option value="montagne">Montagne</option><option value="desert">Désert</option></select></label><button>Créer ce voyage</button><button type="button" class="alt" id="n-non">Annuler</button></form>
+<div id="actif" class="stack2"><style>.stack2>*+*{margin-top:18px}</style>
+<div class="box"><div class="next"><h2>Préparatifs</h2><b id="pct"></b></div><div class="bar"><i id="pbar"></i></div><p id="todo" style="margin-top:10px"></p></div>
+<div class="two"><button id="h-photo">Prendre une photo</button><button id="h-lieu" class="alt">Autour de moi</button></div>
+<div class="box" id="inst"><h2>L'instant du jour</h2><p id="it" style="margin:8px 0 12px"></p><button id="i-prendre" style="width:100%">Prendre mon instant</button><div id="ig"></div></div>
+<button id="h-reel" class="alt" style="width:100%" hidden>Créer le Reel du jour</button>
+<button id="h-bv" class="alt" style="width:100%">Ma vidéo de bienvenue</button>
+<div id="recent"></div>
+<style>#top li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}#top li>b{font-size:34px;font-weight:800;line-height:1;color:var(--coral)}#top button{font-size:14px;padding:6px 12px}</style>
+<h2>Top 5 sur place</h2><ul id="top"></ul><p id="topv"><small id="topm" role="status"></small></p><button id="top-go" class="alt">Trouver les 5 incontournables</button>
+<div id="solo" hidden><div class="box"><h2>Météo sur place</h2><p id="meteo" style="margin-top:8px"></p></div>
+<div class="two" style="margin-top:18px"><button id="z-inst" hidden>Installer l'application</button><button id="z-part" class="alt">Partager l'application</button></div>
+<div class="box" style="margin-top:18px"><h2>Sauvegarde</h2><p style="margin:8px 0 12px">Tout est gardé sur ce téléphone seulement. Faites une copie de temps en temps : voyages, journal, photos et clips.</p><div class="two"><button id="z-sauv">Sauvegarder</button><button id="z-rest" class="alt">Restaurer</button></div><input type="file" id="z-file" accept=".voyage,.json,application/json" hidden><small id="zmsg" role="status"></small></div></div>
+<h2 id="amh">Compagnons de voyage</h2>
+<ul id="amis"></ul>
+<button id="join" class="alt" hidden>Rejoindre ce voyage</button>
+<p id="amp"><small>Pour inviter un ami : bouton Partager de cette page, puis son adresse e-mail avec le droit de modifier. Il lui faut un compte Claude. Il verra tous vos voyages, photos et lieux compris, et pourra tout modifier.</small></p>
+<h2>Mon voyage</h2>
+<p><small>Complétez au fur et à mesure, tout s'enregistre seul.</small></p>
+<div id="tripf">
+<div class="two">
+<label>Destination<input id="t-dest"></label><label>Pays<input id="t-pays"></label>
+<label>Départ<input type="date" id="t-dep"></label><label>Retour<input type="date" id="t-ret"></label>
+<label>Vol aller<input id="t-va" placeholder="N° du vol"></label><label>Heure de départ<input type="time" id="t-ha"></label>
+<label>Vol retour<input id="t-vr" placeholder="N° du vol"></label><label>Heure de départ<input type="time" id="t-hr"></label>
+<label>Aéroport de départ<input id="t-aero"></label><label>Téléphone de l'hôtel<input id="t-tel" type="tel"></label>
+</div>
+<label style="margin-top:12px">Hôtel et adresse<input id="t-hotel"></label>
+<label style="margin-top:12px">Ambiance<select id="t-decor"><option value="mer">Mer</option><option value="ville">Ville</option><option value="montagne">Montagne</option><option value="desert">Désert</option></select></label>
+</div>
+<button id="t-del" class="alt">Supprimer ce voyage</button>
+</div>
+<p><small id="sync">Chargement…</small></p>
+</main>
+
+<main class="wrap" id="p-globe" hidden>
+<style>.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}.stat b{display:block;font-size:40px;font-weight:800;line-height:1.1;color:var(--jaune)}.pt{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c)}#lg button.g{background:none;color:var(--ink);text-align:left;font-weight:500;padding:0}</style>
+<div class="stat" id="stat"></div>
+<ul id="lg"></ul>
+<form id="fg" class="box"><label>Ajouter un lieu déjà visité<input id="o-nom" required placeholder="Ville et pays"></label><button id="o-go">Placer sur le globe</button><small id="omsg" role="status"></small></form>
+</main>
+
+<main class="wrap" id="p-album" hidden>
+<style>
+button.alt{background:var(--alt);color:var(--ink)}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px -16px 0}.gal button{padding:0;border-radius:0;aspect-ratio:1;background:var(--field);position:relative;overflow:hidden}.gal button:first-child{grid-column:span 2;grid-row:span 2}.gal video{pointer-events:none}.gal img,.gal video{width:100%;height:100%;object-fit:cover;display:block}.gal i{position:absolute;left:0;right:0;bottom:0;background:#040a18cc;color:#fff;font:500 13px/1.3 Rubik,sans-serif;padding:4px 8px;text-align:left}
+.vide{background:var(--sea);color:#fff;border-radius:16px;padding:0 20px 24px;text-align:center}.vide svg{width:210px;max-width:100%}.vide button{background:var(--jaune);color:#04101f;margin-top:14px}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#02060f;color:#fff;overflow:auto}dialog .in{max-width:760px;margin:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 32px;display:grid;gap:14px}dialog img,dialog canvas{display:block;max-width:100%;max-height:62vh;margin:auto;border-radius:12px}dialog label,dialog small{color:var(--soft)}dialog button{background:var(--jaune);color:#04101f}dialog button:disabled{opacity:.4}dialog button.q{background:var(--alt);color:#fff}
+</style>
+<h2>Album</h2>
+<div class="two"><button id="a-photo">Prendre une photo</button><button id="a-gal" class="alt">Depuis la galerie</button></div>
+<p><small id="amsg" role="status"></small></p>
+<div id="gal"></div>
+<div class="box" id="fbox"><h3>Montage vidéo</h3><p style="margin:6px 0 12px">Vos photos et vos clips s'enchaînent en rythme avec la musique. Choisissez une journée pour un Reel d'environ 15 secondes. Le son des clips n'est pas repris.</p><label style="margin-bottom:12px">Période<select id="m-jour"><option value="">Tout le voyage</option></select></label><label style="margin-bottom:12px">Style<select id="m-style"><option value="dyn">Dynamique, façon réseaux sociaux</option><option value="cine">Cinéma</option><option value="doux">Doux</option></select></label><div class="two"><label>Titre<input id="m-titre" ></label><label>Rythme<select id="m-dur"><option value="2">Rapide</option><option value="3" selected>Normal</option><option value="4">Lent</option></select></label></div><label style="margin-top:12px">Musique<select id="m-mus"><option value="auto">Automatique</option><option value="clip">Électro rythmée</option><option value="mer">Détente au bord de l'eau</option><option value="ville">Balade joyeuse</option><option value="montagne">Grands espaces</option><option value="desert">Soirée orientale</option><option value="perso">Ma propre musique…</option><option value="non">Sans musique</option></select></label><input type="file" id="m-file" accept="audio/*" hidden><p><small id="mmsg" role="status"></small></p><button id="m-go" style="margin-top:12px;width:100%">Créer le montage</button></div>
+<div class="box" id="bbox"><h3>Vidéo de bienvenue</h3><p style="margin:6px 0 12px">Une annonce courte pour donner envie de vous suivre. Les phrases se modifient ici et restent enregistrées.</p><div style="display:grid;gap:12px"><label>Accroche<input id="b-t1"></label><label>Annonce<input id="b-t2"></label><label>Promesse<input id="b-t3"></label><label>Phrase de fin<input id="b-fin"></label><label>Signature<input id="b-nom" placeholder="Votre pseudo ou vos prénoms"></label></div><button id="b-go" style="margin-top:12px;width:100%">Créer ma vidéo de bienvenue</button></div>
+<div class="box"><h3>Mes réseaux</h3><p style="margin:6px 0 12px">Votre pseudo s'affiche à la fin de la vidéo. Entrez un pseudo ou un lien.</p>
+<div class="two"><label>TikTok<input id="r-tiktok" autocapitalize="off" placeholder="@pseudo"></label><label>Instagram<input id="r-instagram" autocapitalize="off" placeholder="@pseudo"></label><label>YouTube<input id="r-youtube" autocapitalize="off" placeholder="@pseudo"></label><label>Facebook<input id="r-facebook" autocapitalize="off" placeholder="Lien de la page"></label><label>BeReal<input id="r-bereal" autocapitalize="off" placeholder="pseudo"></label></div>
+<div class="chips" id="rl" style="margin:12px 0 0"></div>
+<label style="margin-top:12px">Texte de la publication<textarea id="r-txt" rows="5"></textarea></label>
+<div class="two" style="margin-top:12px"><button id="r-copy">Copier le texte</button><button id="r-ia" class="alt" >Écrire avec Claude</button></div><small id="rmsg" role="status"></small></div>
+</main>
+
+<div id="sub" class="wrap" hidden><style>#sub{padding-bottom:0}#sub div{display:flex;gap:6px;overflow-x:auto}#sub button{flex:1 0 auto;background:var(--field);color:var(--ink);padding:8px 12px;font-weight:500}#sub [aria-current]{background:var(--sea);color:var(--on);font-weight:700}</style><div id="subn"></div></div>
+
+<main class="wrap" id="p-autour" hidden>
+<style>.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-right:-16px}.chips button{flex:none;font-weight:500;background:var(--alt);color:var(--ink)}.an{border-top:1px solid var(--line);padding:16px 0}.an p{white-space:pre-line;margin-top:8px;overflow-wrap:anywhere}.an small a{margin-right:10px}</style>
+<h2>Autour de moi</h2>
+<form id="fa" class="box"><label>Où êtes-vous ?<input id="l-nom" required placeholder="Quartier, monument, plage"></label><button id="l-gps" type="button" class="alt" hidden>Utiliser le GPS</button><button id="l-go">Raconte-moi cet endroit</button><small id="lmsg" role="status"></small></form>
+<div class="chips" id="chips"></div>
+<p><small>Le lieu choisi est aussi noté sur vos prochaines photos. Une photo de la galerie qui contient sa position GPS est située toute seule.</small></p>
+<button id="l-claude" class="alt" style="width:100%" hidden>Demander à Claude</button>
+<div id="lan"></div>
+</main>
+
+<main class="wrap" id="p-journal" hidden>
+<style>#lj article{border-top:1px solid var(--line);padding:18px 0}#lj p{white-space:pre-line;margin-top:8px;overflow-wrap:anywhere}#lj .gal{margin:12px 0 0}</style>
+<h2>Journal de bord</h2>
+<div class="box" style="display:grid;gap:12px"><label>Jour<select id="j-jour"></select></label><label>Vos notes du jour<textarea id="j-txt" rows="5" placeholder="Quelques mots suffisent. Le micro du clavier permet de dicter."></textarea></label><button id="j-go">Écrire le récit avec Claude</button><small id="jmsg" role="status"></small></div>
+<div id="lj"></div>
+</main>
+
+<main class="wrap" id="p-valise" hidden>
+<style>.ck{display:flex;flex:1;gap:12px;align-items:center;min-height:52px;color:var(--ink);font-size:16px;cursor:pointer;overflow-wrap:anywhere}.ck input{appearance:none;width:26px;height:26px;min-height:0;flex:none;margin:0;padding:0;border:2px solid #6b8fd0;border-radius:8px}.ck input:checked{background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E")}.ck input:checked+span{text-decoration:line-through;color:var(--soft)}.ck>*{margin:0}</style>
+<h2>Valise et formalités</h2>
+<form id="fv" class="box"><label>Ajouter à la liste<input id="v-nom" placeholder="Ex. : chapeau" required></label><div class="two"><select id="v-cat" aria-label="Rubrique"></select><button>Ajouter</button></div></form>
+<div id="lv"></div>
+</main>
+
+<main class="wrap" id="p-prog" hidden>
+<style>.day{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:14px 0}.day>b{font-size:30px;line-height:1;color:var(--jaune)}.day>b small{display:block;font-weight:500;margin-top:4px}.day.now>b{color:var(--coral)}.ideas{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.ideas button{flex:0 0 210px;scroll-snap-align:start;text-align:left;background:var(--field);color:var(--ink);font-weight:400;padding:14px;border-radius:14px}.ideas b{display:block}</style>
+<h2>Programme</h2>
+<form id="fp" class="box"><label>Activité<input id="g-nom" required placeholder="Ex. : sortie en bateau"></label><div class="two"><label>Jour<select id="g-jour"></select></label><label>Heure<input type="time" id="g-heure"></label></div><button>Ajouter au programme</button></form>
+<h3 id="ih">Idées sur place</h3><p id="ip"><small>Touchez une idée pour la mettre dans le formulaire.</small></p>
+<div class="ideas" id="ideas"></div>
+<div id="lp"></div>
+</main>
+
+<main class="wrap" id="p-budget" hidden>
+<style>.big{font-size:40px;font-weight:800;line-height:1.1}.cat{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:34px}</style>
+<h2>Budget</h2>
+<div class="box"><small id="bl"></small><p class="big" id="bt"></p><div class="bar" style="margin:10px 0"><i id="bb"></i></div><label>Budget prévu (€)<input id="t-budget" inputmode="decimal" placeholder="Ex. : 600"></label></div>
+<form id="fd" class="box"><label>Dépense<input id="d-nom" required placeholder="Ex. : taxi"></label><div class="two"><label>Montant<input id="d-mt" inputmode="decimal" required></label><label>Monnaie<select id="d-dev"></select></label></div><label>Catégorie<select id="d-cat"></select></label><button>Ajouter la dépense</button><small id="derr" role="alert"></small></form>
+<div id="ld"></div>
+<h3>Convertisseur</h3>
+<div class="two"><label>Monnaie locale (code)<input id="t-dev" maxlength="3" placeholder="Ex. : USD" autocapitalize="characters"></label><label>1 € vaut<input id="t-taux" inputmode="decimal"></label><label>Euros<input id="c-eur" inputmode="decimal" value="10"></label><label><span id="cl">Monnaie locale</span><input id="c-egp" inputmode="decimal"></label></div>
+<p><small>Mettez le taux à jour avec celui de votre banque ou du bureau de change.</small></p>
+</main>
+
+<main class="wrap" id="p-infos" hidden>
+<style>.tel a{font-size:24px;font-weight:800;color:var(--coral);text-decoration:none;white-space:nowrap}.ph b{font-size:18px}.ph [lang]{font-size:21px;max-width:45%}.fact p+p{margin-top:10px}</style>
+<h2 id="ititre">Infos pratiques</h2><p id="heure"></p>
+<div class="box"><p id="itxt"></p><button id="i-go" style="margin-top:12px;width:100%">Préparer cette destination</button><small id="imsg" role="status"></small></div>
+<div class="box"><h3>Carnet hors connexion</h3><p style="margin:6px 0 12px">Un fichier à garder sur le téléphone, lisible sans internet : vols, hôtel, programme, urgences et phrases.</p><div class="two"><button id="o-save">Enregistrer</button><button id="o-copy" class="alt">Copier le texte</button></div><small id="ofmsg" role="status"></small></div>
+<div class="box" id="coller" hidden><h3>Fiche complète avec Claude</h3><p style="margin:6px 0 12px">Ouvrez Claude avec la question déjà écrite, copiez sa réponse, puis collez-la ici.</p><button id="k-ouvre" class="alt" style="width:100%">Ouvrir Claude</button><label style="margin-top:12px">Réponse de Claude<textarea id="k-txt" rows="3"></textarea></label><button id="k-ok" style="margin-top:12px;width:100%">Remplir la fiche</button><small id="kmsg" role="status"></small></div>
+<div id="linf"></div>
+<p><small>Avant chaque départ, relisez les <a href="https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/">Conseils aux voyageurs de France Diplomatie</a>.</small></p>
+</main>
+
+<style>
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:150px;background:none;color:var(--soft);font-size:13px;font-weight:500;padding:4px 0;min-height:56px}
+nav svg{display:block;margin:0 auto 3px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav #n-photo{color:#fff;background:#d9330f;border-radius:18px;font-weight:700}
+nav [aria-current]{color:var(--jaune);font-weight:700}
+#toast{position:fixed;z-index:6;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between}#toast button{background:none;color:inherit;text-decoration:underline}
+</style>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="pick" accept="image/*,video/mp4,video/webm" multiple hidden>
+<dialog id="dlg" aria-label="Photo ou vidéo"><div class="in"><button class="q" data-close>Fermer</button><img id="d-img" alt=""><video id="d-vid" controls playsinline hidden style="max-width:100%;max-height:62vh;margin:auto;border-radius:12px"></video><p id="d-info"></p><label>Lieu<input id="d-lieu"></label><button id="d-an">Anecdotes sur ce lieu</button><button class="q" id="d-del">Supprimer la photo</button></div></dialog>
+<input type="file" id="ic1" accept="image/*" capture="environment" hidden><input type="file" id="ic2" accept="image/*" capture="user" hidden>
+<dialog id="idlg" aria-label="Instant du jour"><div class="in"><button class="q" data-close>Fermer</button><h2>L'instant du jour</h2><p id="i-txt" role="status"></p><b id="i-chr" style="font-size:44px;line-height:1;color:var(--jaune)"></b><canvas id="i-cv" width="1080" height="1440" hidden></canvas><button id="i-b1">1. Photo devant moi</button><button id="i-b2" disabled>2. Selfie</button><button id="i-ok" hidden>Ajouter à l'album</button><button class="q" id="i-re" hidden>Refaire</button></div></dialog>
+<dialog id="film" aria-label="Montage vidéo"><div class="in"><button class="q" data-close>Fermer</button><canvas id="cv" width="720" height="1280"></canvas><p id="f-msg" role="status"></p><button id="f-rec">Enregistrer en vidéo</button><button id="f-part" hidden>Partager vers mes réseaux</button><button class="q" id="f-play">Revoir</button></div></dialog>
+<div id="toast" role="status" hidden><span>Supprimé</span><button id="undo">Annuler</button></div>
+<nav id="nav" aria-label="Rubriques"></nav>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{const n=parseFloat(String(s??'').replace(/[\s\u202f]/g,'').replace(',','.'));return isFinite(n)?n:0};
+const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const SOLO=!window.claude;
+const TABS=[['accueil','Accueil','<path d="M4 11l8-7 8 7v9H4z"/>'],['globe','Globe','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3 3.5 15 0 18M12 3c-3.5 3-3.5 15 0 18"/>'],['photo','Photo','<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>'],['album','Album','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4M15 9v.1"/>'],['carnet','Carnet','<path d="M6 3h13v18H6zM6 8H4M6 12H4M6 16H4M10 8h5M10 12h5"/>']];
+const SUB=[['journal','Journal'],['autour','Anecdotes'],['valise','Valise'],['prog','Programme'],['budget','Budget'],['infos','Infos']];
+const PAGES=['accueil','globe','album',...SUB.map(r=>r[0])];
+
+const CATS=['Formalités','Papiers et argent','Vêtements','Plage et mer','Toilette et santé','Électronique'];
+const BASE=[["Vérifier la date de validité de la pièce d'identité","Relire les conseils de France Diplomatie","Vérifier si un visa est nécessaire","Vérifier l'assurance voyage et rapatriement","Prévenir la banque du voyage","Vérifier le tarif mobile sur place","S'enregistrer pour le vol","Vérifier le transfert aéroport-hôtel"],["Passeport ou carte d'identité","2 photos d'identité","Espèces pour l'arrivée","Billets d'avion et réservation d'hôtel","Carte bancaire","Photocopies des papiers"],["T-shirts","Shorts et pantalon léger","Pull ou veste pour le soir","Sous-vêtements et chaussettes","Chaussures confortables","Casquette ou chapeau"],["Maillots de bain","Masque et tuba","Chaussures d'eau","Lunettes de soleil","Pochette étanche"],["Crème solaire","Brosse à dents et dentifrice","Médicaments habituels et ordonnance","Trousse de premiers soins","Gel hydroalcoolique"],["Chargeur de téléphone","Batterie externe (en cabine)","Écouteurs"]].flatMap((l,c)=>l.map((nom,i)=>({id:'base-'+c+'-'+i,k:'v',nom,cat:CATS[c],o:c*100+i})));
+const DC=['Repas','Transport','Activités','Souvenirs','Hôtel','Autre'];
+const TF=['dest','pays','dep','ret','va','ha','vr','hr','aero','tel','hotel','budget','taux','dev','decor'];
+
+/* Données : en ligne si possible, sinon sur l'appareil */
+const KEY='voyage-hurghada-v1';let items={},pend={},db=null,ready=false,mode='wait';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');items=s.items||{};pend=s.pend||{}}catch{}
+const cache=()=>{try{localStorage.setItem(KEY,JSON.stringify({items,pend}));return true}catch{return false}};
+const busy={};
+async function push(id){
+  if(!db||!ready||busy[id]||!(id in pend))return;busy[id]=1;const sent=JSON.stringify(pend[id]);let ok=false;
+  try{const r=db.doc('items/'+id);if(pend[id]===null)await r.delete();else await r.set(JSON.parse(sent));ok=true;if(JSON.stringify(pend[id])===sent)delete pend[id];mode='ok'}catch(e){mode='err'}
+  busy[id]=0;cache();sync();if(ok&&id in pend)push(id)}
+function save(id,o){if(o===null)delete items[id];else items[id]=o;if(!SOLO)pend[id]=o;if(!cache()&&SOLO)$('sync').textContent='Mémoire du téléphone pleine.';draw();push(id)}
+function sync(){$('sync').textContent={wait:'Connexion à la sauvegarde…',ok:Object.keys(pend).length?'Enregistrement…':'Tout est enregistré en ligne.',local:'Tout est enregistré sur ce téléphone.',err:'Sauvegarde en ligne impossible pour le moment. Vos données restent sur cet appareil et repartiront à la prochaine ouverture.'}[mode]}
+async function connect(){
+  try{db=await window.claude?.use?.('db')||null}catch{db=null}
+  if(!db){mode='local';draw();return}
+  const t=setTimeout(()=>{if(!ready){mode='err';draw()}},10000);
+  db.collection('items').onSnapshot(s=>{
+    if(s.metadata?.fromCache&&!s.docs.length)return;
+    clearTimeout(t);const n={};s.docs.forEach(d=>n[d.id]={...d.data()});
+    for(const i in pend)if(pend[i]===null)delete n[i];else n[i]=pend[i];
+    items=n;
+    if(!s.metadata?.fromCache&&!ready){ready=true;mode='ok';Object.keys(pend).forEach(push);send()}
+    cache();draw();
+  },()=>{clearTimeout(t);mode='err';draw()});
+}
+addEventListener('online',()=>Object.keys(pend).forEach(push));
+
+let act='';try{act=localStorage.getItem('voyage-actif')||''}catch{}
+const all=k=>Object.entries(items).filter(([,o])=>o.k===k).map(([id,o])=>({...o,id}));
+const mine=o=>(o.v||'trip')===act,list=k=>all(k).filter(mine);
+const isT=o=>o.dep&&o.ret&&o.dest,trips=()=>all('t').filter(isT).sort((a,b)=>a.dep.localeCompare(b.dep));
+const trip=()=>items[act]||{},pid=b=>act==='trip'?b:act+'_'+b,isB=id=>/(^|_)base-/.test(id);
+const info=()=>items['i-'+act]||{},arr=v=>Array.isArray(v)?v:[],lieux=()=>arr(info().lieux);
+function pickT(){const T=trips();if(T.some(o=>o.id===act))return;const n=iso(new Date()),t=T.find(o=>o.ret>=n)||T[T.length-1];act=t?t.id:''}
+function setT(id){act=id;try{localStorage.setItem('voyage-actif',id)}catch{}fresh=true;setHere('');$('l-nom').value='';draw();conv();meteo()}
+let fresh=true,neu=false,here='';try{here=localStorage.getItem('voyage-lieu')||''}catch{}
+const setHere=n=>{here=n;try{localStorage.setItem('voyage-lieu',n)}catch{}};
+const valise=()=>[...BASE.map(b=>({...b,...items[pid(b.id)],id:pid(b.id)})),...list('v').filter(o=>!isB(o.id))].filter(o=>!o.off).sort((a,b)=>(a.o||0)-(b.o||0));
+const x=(id,n)=>`<button class="x" data-x="${esc(id)}" aria-label="Supprimer ${esc(n)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+const put=(el,h)=>{if(el._h!==h){const f=document.activeElement?.id;el.innerHTML=el._h=h;if(f&&el.contains($(f)))$(f).focus()}};
+
+function draw(){
+  pickT();const T=trips(),wait=mode==='wait'&&!T.length;
+  put($('vs'),T.map(o=>`<button data-t="${esc(o.id)}" ${o.id===act?'aria-current="true"':''}>${esc(o.dest)}</button>`).join('')+(!T.length?'':'<button id="v-new">+ Nouveau voyage</button>'));
+  $('fn').hidden=wait||!(neu||!T.length);$('n-non').hidden=!T.length;$('actif').hidden=!act||neu;
+  sync();if(!act){$('hdest').textContent='Mes voyages';$('dates').textContent=$('countl').textContent='';$('count').textContent='';drawG();if(tab!=='accueil'&&tab!=='globe')go('accueil');return}
+  const t=trip(),I=info(),now=day(iso(new Date())),a=day(t.dep),b=day(t.ret),f=o=>o.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+  $('hdest').textContent=t.dest;
+  if(fresh){fresh=false;$('m-titre').value=t.dest+' '+t.dep.slice(0,4)}
+  const dv=/^[A-Z]{3}$/.test(t.dev||'')&&t.dev!=='EUR'?t.dev:'';put($('d-dev'),(dv?`<option>${dv}</option>`:'')+'<option value="EUR">Euros (€)</option>');$('cl').textContent=dv||'Monnaie locale';
+  const id=arr(I.idees);$('ih').hidden=$('ip').hidden=!id.length;put($('ideas'),id.map((r,i)=>`<button data-i="${i}"><b>${esc(r.n)}</b><small>${esc(r.d)}</small></button>`).join(''));
+  put($('top'),id.slice(0,5).map((r,i)=>`<li><b>${i+1}</b><span><strong>${esc(r.n)}</strong><br><small>${esc(r.d)}</small></span><button class="alt" data-i="${i}" aria-label="Ajouter ${esc(r.n)} au programme">Ajouter</button></li>`).join(''));$('top-go').hidden=!!id.length||!!prep;
+  put($('chips'),lieux().map((l,i)=>`<button data-l="${i}">${esc(l.n)}</button>`).join(''));
+  let h='';if(I.tz)try{h='Il est '+new Date().toLocaleTimeString('fr-FR',{timeZone:I.tz,hour:'2-digit',minute:'2-digit'})+' sur place.'}catch{}$('heure').textContent=h;
+  $('ititre').textContent='Infos : '+t.dest;const has=!!items['i-'+act];$('i-go').textContent=has?'Mettre à jour':'Préparer cette destination';
+  $('itxt').textContent=!has&&SOLO?'Position, monnaie, taux de change, lieux connus et météo.':has?'Informations réunies le '+(I.maj?day(I.maj).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'')+'. Vérifiez les points importants dans les sources.':'Claude réunit les numéros d\'urgence, les formalités, la monnaie, des idées de visites et des phrases utiles.';
+  const P2=l=>arr(l).map(r=>`<p><b>${esc(r.t)}.</b> ${esc(r.d)}</p>`).join(''),sec=(h,c)=>c?`<h2 style="margin-top:28px">${h}</h2>${c}`:'';
+  put($('linf'),has?sec('Urgences',arr(I.urg).length?`<ul class="tel">${I.urg.map(r=>`<li class="row"><span class="g">${esc(r.n)}</span><a href="tel:${esc(String(r.tel).replace(/[^+\d]/g,''))}" ${String(r.tel).length>6?'style="font-size:16px"':''}>${esc(r.tel)}</a></li>`).join('')}</ul>`:'')+sec('Entrée dans le pays',arr(I.entree).length?`<div class="box fact">${P2(I.entree)}</div>`:'')+sec('Sur place',arr(I.place).length?`<div class="fact">${P2(I.place)}</div>`:'')+sec('Phrases utiles',arr(I.phrases).length?`<ul class="ph">${I.phrases.map(r=>`<li class="row"><span class="g"><small>${esc(r.fr)}</small><br><b>${esc(r.pr||r.loc)}</b></span>${r.pr&&r.loc&&r.pr!==r.loc?`<span lang="und" dir="auto">${esc(r.loc)}</span>`:''}</li>`).join('')}</ul>`:'')+sec('Sources',arr(I.src).filter(r=>/^https?:/.test(r.url)).map(r=>`<p><a href="${esc(r.url)}">${esc(r.title||r.url)}</a></p>`).join('')):'');
+  const n=diff(now,a),len=diff(a,b)+1;
+  $('dates').textContent='Du '+f(a)+' au '+f(b)+' '+b.getFullYear();
+  const c=n>0?[n+(n>1?' jours':' jour'),'avant le départ']:n===0?["C'est aujourd'hui",'Bon voyage !']:now<=b?['Jour '+(1-n),'sur '+len+', profitez bien']:['De retour','Bons souvenirs'];
+  $('count').textContent=c[0];$('countl').textContent=c[1];
+  TF.forEach(k=>{const e=$('t-'+k);if(e!==document.activeElement&&e.value!==(t[k]||''))e.value=t[k]||''});
+  const v=valise(),d=v.filter(o=>o.done).length,p=v.length?Math.round(d/v.length*100):0,nx=v.find(o=>!o.done);
+  $('pct').textContent=d+'/'+v.length;$('pbar').style.width=p+'%';$('todo').textContent=nx?'À faire ensuite : '+nx.nom:'Tout est prêt.';
+  put($('lv'),CATS.map(c=>{const l=v.filter(o=>o.cat===c);return l.length?`<h3 style="margin-top:22px">${c} <small>${l.filter(o=>o.done).length}/${l.length}</small></h3><ul>${l.map(o=>`<li class="row"><label class="ck"><input type="checkbox" id="k-${esc(o.id)}" data-k="${esc(o.id)}" ${o.done?'checked':''}><span>${esc(o.nom)}</span></label>${x(o.id,o.nom)}</li>`).join('')}</ul>`:''}).join(''));
+  /* programme */
+  const days=[];for(let i=0;i<Math.min(Math.max(len,1),60);i++)days.push(iso(new Date(a.getFullYear(),a.getMonth(),a.getDate()+i)));
+  const sel=$('g-jour').value;put($('g-jour'),days.map(j=>`<option value="${j}">${day(j).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</option>`).join(''));if(days.includes(sel))$('g-jour').value=sel;
+  const g=list('p').sort((p,q)=>(p.heure||'99').localeCompare(q.heure||'99')),fix=(j)=>(j===days[0]?[['Vol aller',t.va,t.ha]]:[]).concat(j===days[days.length-1]?[['Vol retour',t.vr,t.hr]]:[]).map(r=>`<li class="row"><span class="g"><b>${r[0]}</b> ${esc(r[1])}</span><small>${esc(r[2])||'heure à compléter'}</small></li>`).join('');
+  const li=o=>`<li class="row"><span class="g">${o.heure?`<b>${esc(o.heure)}</b> `:''}${esc(o.nom)}</span>${x(o.id,o.nom)}</li>`;
+  const out=g.filter(o=>!days.includes(o.jour));
+  put($('lp'),days.map(j=>{const D=day(j),l=g.filter(o=>o.jour===j),h=fix(j)+l.map(li).join('');return`<section class="day${+D===+now?' now':''}"><b>${D.getDate()}<small>${D.toLocaleDateString('fr-FR',{weekday:'long'})}</small></b><ul>${h||'<li><small>Journée libre</small></li>'}</ul></section>`}).join('')+(out.length?`<h3>Hors des dates du voyage</h3><ul>${out.map(li).join('')}</ul>`:''));
+  /* budget */
+  const D=list('d').sort((p,q)=>(q.o||0)-(p.o||0)),tot=D.reduce((s,o)=>s+num(o.eur),0),bud=num(t.budget);
+  $('bl').textContent=bud?(tot>bud?'Dépassement':'Il vous reste'):'Total dépensé';$('bt').textContent=eur(bud?Math.abs(bud-tot):tot);$('bb').style.width=(bud?Math.min(100,tot/bud*100):0)+'%';
+  const cs=DC.map(c=>[c,D.filter(o=>o.cat===c).reduce((s,o)=>s+num(o.eur),0)]).filter(r=>r[1]),mx=Math.max(1,...cs.map(r=>r[1]));
+  put($('ld'),D.length?`<h3>Total dépensé : ${eur(tot)}</h3>${cs.map(r=>`<div class="cat"><span>${r[0]}</span><div class="bar"><i style="width:${r[1]/mx*100}%"></i></div><b>${eur(r[1])}</b></div>`).join('')}<ul>${D.map(o=>`<li class="row"><span class="g">${esc(o.nom)}<br><small>${esc(o.date?day(o.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'')}${o.dev!=='EUR'?' · '+num(o.mt).toLocaleString('fr-FR')+' '+esc(o.dev):''}</small></span><b>${eur(num(o.eur))}</b>${x(o.id,o.nom)}</li>`).join('')}</ul>`:'<p><small>Aucune dépense pour le moment.</small></p>');
+  drawP();drawJ();drawR();drawG();sync();
+}
+const taux=()=>num(trip().taux);
+const conv=from=>{const r=taux();if(!r){$('c-egp').value='';return}if(from==='egp')$('c-eur').value=(num($('c-egp').value)/r).toFixed(2).replace('.',',');else $('c-egp').value=String(Math.round(num($('c-eur').value)*r*100)/100).replace('.',',')};
+let tab='accueil',sub='valise';
+function go(n){
+  if(!act&&n!=='accueil'&&n!=='globe'){n='accueil'}
+  if(n==='photo')return $('cam').click();
+  if(n==='carnet')n=sub;const inC=SUB.some(r=>r[0]===n);if(inC)sub=n;tab=n;
+  PAGES.forEach(i=>$('p-'+i).hidden=i!==n);$('sub').hidden=!inC;$('hero').hidden=n!=='accueil'&&n!=='globe';$('hero').classList.toggle('plein',n==='globe');G.mode(n==='globe');
+  const cur=(b,y)=>y?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  TABS.forEach(([i])=>cur($('n-'+i),i===(inC?'carnet':n)));SUB.forEach(([i])=>cur($('s-'+i),i===n));scrollTo(0,0);drawG()}
+
+/* Photos : gardées sur l'appareil jusqu'à l'envoi */
+let assets=null,user=null,sample=null,dl=null,me='',queue={},names={},store=null;
+const idb=new Promise(r=>{try{const q=indexedDB.open('voyage-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('q');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const idbDo=async(m,...a)=>{const d=await idb;if(!d)return null;return new Promise((r,j)=>{const t=d.transaction('q',m==='get'||m==='all'?'readonly':'readwrite'),o=t.objectStore('q');if(m==='all'){const out={};const c=o.openCursor();c.onsuccess=()=>{const v=c.result;if(v){out[v.key]=v.value;v.continue()}else r(out)}}else{o[m](...a);t.oncomplete=()=>r(true)}t.onerror=()=>j(t.error)})};
+const photos=()=>[...list('f').filter(o=>!queue[o.id]).map(o=>({...o,src:'/_blob/'+encodeURIComponent(o.asset)})),...Object.entries(queue).filter(([,q])=>mine(q.meta)).map(([id,q])=>({...q.meta,id,src:q.src,wait:!SOLO}))].sort((a,b)=>a.t-b.t);
+function exif(buf){ // position GPS et date d'un JPEG
+  const v=new DataView(buf),o={};try{
+  if(v.getUint16(0)!==0xFFD8)return o;let p=2;
+  while(p<v.byteLength-10){const m=v.getUint16(p),L=v.getUint16(p+2);
+    if(m===0xFFE1&&v.getUint32(p+4)===0x45786966){const b=p+10,le=v.getUint16(b)===0x4949,u2=x=>v.getUint16(x,le),u4=x=>v.getUint32(x,le);
+      const ifd=q=>{const d={},n=u2(q);for(let i=0;i<n;i++){const e=q+2+i*12;d[u2(e)]=e}return d};
+      const r=q=>u4(q)/(u4(q+4)||1),z=ifd(b+u4(b+4));
+      if(z[0x8825]){const g=ifd(b+u4(z[0x8825]+8));if(g[2]&&g[4]){const c=e=>{const q=b+u4(e+8);return r(q)+r(q+8)/60+r(q+16)/3600},la=c(g[2]),lo=c(g[4]);if(la||lo){o.lat=la*(v.getUint8(g[1]+8)===83?-1:1);o.lon=lo*(v.getUint8(g[3]+8)===87?-1:1)}}}
+      if(z[0x8769]){const x=ifd(b+u4(z[0x8769]+8));if(x[0x9003]){const q=b+u4(x[0x9003]+8);let t='';for(let i=0;i<19;i++)t+=String.fromCharCode(v.getUint8(q+i));const a=t.split(/[: ]/).map(Number);if(a[0]>1990)o.t=+new Date(a[0],a[1]-1,a[2],a[3],a[4],a[5])}}
+      return o}
+    if((m&0xFF00)!==0xFF00)break;p+=2+L}}catch{}return o}
+const near=(la,lo)=>{let b='',m=6;lieux().forEach(({n,lat:a,lon:o})=>{if(typeof a!=='number'||typeof o!=='number')return;const d=Math.hypot((a-la)*111,(o-lo)*111*Math.cos(la*Math.PI/180));if(d<m){m=d;b=n}});return b};
+
+async function shrink(f){const u=URL.createObjectURL(f),im=new Image();try{im.src=u;await im.decode();const k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));if(!b)throw 0;return b}finally{URL.revokeObjectURL(u)}}
+async function add(files,live,plus={}){
+  if(!files.length)return;go('album');const ici=SOLO&&live?await position(6000).catch(()=>null):null,nomIci=ici?near(ici.lat,ici.lon)||await autour(ici,900).then(l=>l[0]?.n||'').catch(()=>''):'';let bad=0,mem=0,refus='';
+  for(const f of files){$('amsg').textContent='Préparation…';try{
+    const vid=f.type.startsWith('video/');if(vid&&!/mp4|webm/.test(f.type)){refus='Seuls les clips MP4 ou WebM sont acceptés.';continue}if(vid&&f.size>31e6){refus='Clip trop lourd : 30 Mo au maximum, soit une dizaine de secondes.';continue}
+    const x=vid?{}:exif(await f.slice(0,262144).arrayBuffer()),blob=vid?f:await shrink(f),id=uid();
+    const meta={k:'f',v:act,t:x.t||(live?Date.now():f.lastModified)||Date.now(),lieu:x.lat!=null?near(x.lat,x.lon):live?nomIci||here:'',...(ici&&x.lat==null?ici:{}),...(x.lat!=null?{lat:x.lat,lon:x.lon}:{}),...(me?{by:me}:{}),...(vid?{vid:1}:{}),...plus};
+    if(!await idbDo('put',{blob,meta},id).catch(()=>null))mem++;
+    queue[id]={blob,meta,src:URL.createObjectURL(blob)};draw();
+  }catch{bad++}}
+  $('amsg').textContent=refus||(bad?bad+' image(s) illisible(s) sur cet appareil.':mem?'Mémoire du téléphone indisponible : gardez la page ouverte jusqu\'à l\'envoi.':'');send()}
+let sending=0;
+async function send(){
+  if(sending||!assets||!db||!ready)return;sending=1;
+  for(const id of Object.keys(queue)){const q=queue[id];try{const a=await assets.upload(q.blob);if(!queue[id]){await assets.delete(a.id).catch(()=>{});continue}save(id,{...q.meta,asset:a.id});delete queue[id];await idbDo('delete',id).catch(()=>{});draw()}catch(e){$('amsg').textContent='Envoi impossible pour le moment : '+(e?.message||'réseau indisponible')+' Les photos restent sur ce téléphone.';break}}
+  sending=0}
+addEventListener('online',send);
+const quand=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const media=o=>o.vid?`<video src="${esc(o.src)}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${esc(o.src)}" alt="" loading="lazy">`;
+const tile=o=>{const l=[o.vid?'Clip':'',o.inst?'Instant'+(names[o.by]?' de '+names[o.by]:''):'',o.lieu||''].filter(Boolean).join(', ');return`<button data-f="${esc(o.id)}" aria-label="${o.vid?'Clip':'Photo'} ${esc(o.lieu||'')}">${media(o)}${o.wait?'<i>En attente d\'envoi</i>':l?`<i>${esc(l)}</i>`:''}</button>`};
+function drawP(){
+  const P=photos(),by={};P.forEach(o=>(by[quand(o.t)]??=[]).push(o));
+  put($('gal'),P.length?Object.entries(by).map(([d,l])=>`<h3 style="margin-top:20px">${d}</h3><div class="gal">${l.map(tile).join('')}</div>`).join(''):`<div class="vide"><svg viewBox="0 0 210 150" aria-hidden="true"><rect x="30" y="34" width="82" height="96" fill="#fff" transform="rotate(-9 70 80)"/><rect x="38" y="42" width="66" height="62" fill="#ffd27a" transform="rotate(-9 70 80)"/><circle cx="82" cy="58" r="10" fill="#ff8f5a"/><rect x="98" y="30" width="82" height="96" fill="#fff" transform="rotate(7 140 78)"/><rect x="106" y="38" width="66" height="62" fill="#015a70" transform="rotate(7 140 78)"/><path d="M122 70q18-18 40 2q-22 16-40-2ZM125 71l-13-10-2 20Z" fill="#ffc72e"/></svg><h3>Votre album commence ici</h3><p>Chaque photo est rangée par jour, avec son lieu.</p><button data-cam>Première photo</button></div>`);
+  $('fbox').hidden=!P.length;
+  const R=P.slice(-3).reverse();put($('recent'),R.length===3?`<div class="gal" style="margin-top:0">${R.map(tile).join('')}</div>`:'');
+  const A=list('a').sort((a,b)=>b.o-a.o);
+  put($('lan'),A.map(o=>`<article class="an"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${esc(o.lieu)}</h3>${x(o.id,o.lieu)}</div><p>${esc(o.txt)}</p><small>${(o.src||[]).filter(r=>/^https?:/.test(r.url)).map(r=>`<a href="${esc(r.url)}">${esc(r.title||'Source')}</a>`).join('')||'Sans source en ligne : à vérifier'}</small></article>`).join(''));
+  const M=[...new Set([...all('m').map(o=>o.uid),...P.map(o=>o.by)].filter(Boolean))],need=M.filter(i=>!(i in names));
+  if(user&&need.length){need.forEach(i=>names[i]='');user.profiles(need).then(r=>{need.forEach(i=>names[i]=r[i]?.name||'');draw()}).catch(()=>{})}
+  put($('amis'),M.map(i=>`<li class="row"><span class="g"><b>${esc(names[i]||'Voyageur')}</b>${i===me?' (vous)':''}</span><small>${P.filter(o=>o.by===i).length} photo(s)</small></li>`).join('')||'<li><small>Personne pour le moment.</small></li>');
+  $('join').hidden=!me||!!items['m-'+me];
+}
+let cur=null,arm=0;
+function openP(id){const o=photos().find(r=>r.id===id);if(!o)return;cur=id;arm=0;$('d-img').hidden=!!o.vid;$('d-vid').hidden=!o.vid;if(o.vid)$('d-vid').src=o.src;else $('d-img').src=o.src;$('d-info').textContent=quand(o.t)+(names[o.by]?', par '+names[o.by]:'');$('d-lieu').value=o.lieu||'';$('d-del').textContent='Supprimer la photo';$('dlg').showModal()}
+
+/* Anecdotes */
+let asking=0;
+async function ask(lieu,pos){
+  go('autour');$('l-nom').value=lieu||'';if(asking)return;
+  if(SOLO){if(lieu)setHere(lieu);asking=1;$('l-go').disabled=true;$('lmsg').textContent='Recherche d\'histoires sur ce lieu…';const V=act;
+    try{const L=pos?await autour(pos,10000):await cherche(lieu);if(!L.length)$('lmsg').textContent='Rien trouvé sur Wikipédia pour ce lieu. Essayez un nom plus connu, ou demandez à Claude.';
+      else{save(uid(),{k:'a',v:V,lieu:lieu||'Autour de '+L[0].n,txt:L.slice(0,3).map(q=>q.n+'\n'+q.txt).join('\n\n'),src:L.slice(0,3).map(q=>({url:q.url,title:'Wikipédia : '+q.n})),o:Date.now()});$('lmsg').textContent=''}}
+    catch{$('lmsg').textContent='Pas de connexion. Réessayez avec du réseau.'}asking=0;$('l-go').disabled=false;return}
+  if(!sample){$('lmsg').textContent='Claude n\'est pas joignable ici. Ouvrez l\'application depuis Claude, connecté à votre compte.';return}
+  if(lieu)setHere(lieu);asking=1;const V=act;$('l-go').disabled=true;$('lmsg').textContent='Claude cherche des histoires sur ce lieu…';
+  try{const web=!!(await sample.limits().catch(()=>({}))).webSearch;
+    const r=await sample(`Tu es le guide d'un voyageur français. Destination du voyage : ${JSON.stringify([trip().dest,trip().pays].filter(Boolean).join(', '))}. Lieu : ${JSON.stringify(lieu||'inconnu')}${pos?`, position approximative ${pos.lat.toFixed(2)}, ${pos.lon.toFixed(2)}`:''}. Raconte en français 3 anecdotes courtes, vraies et surprenantes sur ce lieu ou son quartier, puis un conseil pratique. Si le lieu est peu documenté, dis-le et élargis à la ville ou à la région. N'invente rien. Texte simple sans markdown, un paragraphe court par anecdote, 130 mots au total. Commence directement par la première anecdote.`,web?{webSearch:true}:{});
+    save(uid(),{k:'a',v:V,lieu:lieu||'Autour de ma position',txt:r.text,src:(r.sources||[]).slice(0,4).map(q=>({url:q.url,title:q.title||''})),o:Date.now()});$('lmsg').textContent=''}
+  catch(e){$('lmsg').textContent=e?.code==='rate_limited'?'Limite atteinte. Réessayez un peu plus tard.':'Claude n\'a pas pu répondre. Vérifiez la connexion puis réessayez.'}
+  asking=0;$('l-go').disabled=false}
+
+/* Journées, instant, journal */
+const jours=()=>[...new Set(photos().map(o=>iso(new Date(o.t))))].sort();
+const titreJour=j=>{const t=trip();if(!j)return t.dest+' '+t.dep.slice(0,4);const n=diff(day(t.dep),day(j))+1;return n>0&&j<=t.ret?'Jour '+n+' à '+t.dest:t.dest};
+const heureInst=j=>{let h=7;for(const c of act+j)h=(h*31+c.charCodeAt(0))%100003;return 600+h%660};
+const hm=m=>String(m/60|0).padStart(2,'0')+' h '+String(m%60).padStart(2,'0');
+let jcle='';
+const idJ=j=>pid('j-'+j+(me?'-'+me:''));
+function drawJ(){
+  const t=trip(),nw=iso(new Date()),D=[];for(let d=day(t.dep),i=0;iso(d)<=t.ret&&i<60;i++,d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))D.push(iso(d));
+  const libre=D.includes(nw)?D:[nw,...D].sort(),v=$('j-jour').value,lab=j=>day(j).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  put($('j-jour'),libre.map(j=>`<option value="${j}">${lab(j)}</option>`).join(''));$('j-jour').value=libre.includes(v)&&jcle.startsWith(act)?v:nw;
+  const o=items[idJ($('j-jour').value)]||{},c=act+'|'+$('j-jour').value+'|'+(o.txt||'');if(c!==jcle&&$('j-txt')!==document.activeElement){jcle=c;$('j-txt').value=o.txt||''}
+  const P=photos();put($('lj'),list('j').filter(o=>o.txt||o.recit).sort((a,b)=>b.jour.localeCompare(a.jour)).map(o=>{const F=P.filter(p=>iso(new Date(p.t))===o.jour).slice(0,6);return`<article><div style="display:flex;justify-content:space-between;align-items:center"><h3>${esc(lab(o.jour))}${names[o.by]?`<br><small>${esc(names[o.by])}</small>`:''}</h3>${x(o.id,'cette journée')}</div><p>${esc(o.recit||o.txt)}</p>${F.length?`<div class="gal">${F.map(tile).join('')}</div>`:''}</article>`}).join('')||'<p><small>Aucune journée racontée pour le moment.</small></p>');
+  const J=jours(),mj=$('m-jour').value;put($('m-jour'),'<option value="">Tout le voyage</option>'+J.map(j=>`<option value="${j}">${lab(j)}</option>`).join(''));$('m-jour').value=J.includes(mj)?mj:'';$('h-reel').hidden=!J.length;
+  const m=new Date(),mn=m.getHours()*60+m.getMinutes(),H=heureInst(nw),I=P.filter(o=>o.inst&&iso(new Date(o.t))===nw),moi=I.some(o=>o.wait||!o.by||o.by===me);
+  $('it').textContent=moi?'Votre instant est dans l\'album. Voici ceux du jour.':mn<H?'Le moment surprise tombera entre 10 h et 21 h. Repassez dans la journée, ou prenez de l\'avance.':'C\'est le moment ! Il est tombé à '+hm(H)+'. Vous avez 2 minutes : une photo devant vous, puis un selfie.';
+  $('i-prendre').textContent=moi?'Reprendre un instant':'Prendre mon instant';put($('ig'),I.length?`<div class="gal" style="margin:12px 0 0">${I.map(tile).join('')}</div>`:'');
+}
+let ib=[null,null],ifin=0,itm=0;
+const irr=()=>{ib=[null,null];$('i-cv').hidden=$('i-ok').hidden=$('i-re').hidden=true;$('i-b1').hidden=$('i-b2').hidden=false;$('i-b1').disabled=false;$('i-b2').disabled=true;$('i-chr').hidden=false;$('i-txt').textContent='Sans retouche ni mise en scène : ce que vous voyez, puis vous.';ifin=Date.now()+120000;clearInterval(itm);const f=()=>{const s=Math.max(0,Math.ceil((ifin-Date.now())/1000));$('i-chr').textContent=s?(s/60|0)+':'+String(s%60).padStart(2,'0'):'Temps écoulé, mais ça compte quand même';$('i-chr').style.fontSize=s?'44px':'18px'};f();itm=setInterval(f,500)};
+async function ipose(n,f){if(!f)return;$('i-txt').textContent='Préparation…';try{ib[n]=await createImageBitmap(await shrink(f))}catch{$('i-txt').textContent='Photo illisible. Reprenez-la.';return}
+  if(!n){$('i-b1').disabled=true;$('i-b2').disabled=false;$('i-txt').textContent='Parfait. Le selfie maintenant.';return}
+  const c=$('i-cv').getContext('2d'),rr=(x,y,w,h,q)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,q):c.rect(x,y,w,h)};c.fillStyle='#000';c.fillRect(0,0,1080,1440);cover(c,ib[0],0,0,1080,1440);
+  rr(38,38,352,464,48);c.fillStyle='#000';c.fill();c.save();rr(46,46,336,448,40);c.clip();cover(c,ib[1],46,46,336,448);c.restore();
+  clearInterval(itm);$('i-chr').hidden=$('i-b1').hidden=$('i-b2').hidden=true;$('i-cv').hidden=$('i-ok').hidden=$('i-re').hidden=false;$('i-txt').textContent=''}
+async function recit(){
+  const j=$('j-jour').value,V=act,id=idJ(j),txt=$('j-txt').value.trim();if(!txt){$('jmsg').textContent='Écrivez d\'abord quelques mots.';return}
+  if(SOLO){versClaude('Transforme ces notes en un court récit de journal de voyage, en français, à la première personne, 120 mots au maximum, ton chaleureux et simple. N\'ajoute aucun fait absent des notes. Texte seul. Destination : '+trip().dest+'. Notes : '+txt);$('jmsg').textContent='Copiez la réponse de Claude et collez-la à la place de vos notes.';return}
+  if(!sample){$('jmsg').textContent='Claude n\'est pas joignable ici. Vos notes sont enregistrées.';return}
+  $('j-go').disabled=true;$('jmsg').textContent='Claude écrit le récit…';
+  try{const L=[...new Set(photos().filter(o=>iso(new Date(o.t))===j).map(o=>o.lieu).filter(Boolean))],pr=list('p').filter(o=>o.jour===j).map(o=>o.nom);
+    const q=await sample('Transforme ces notes en un court récit de journal de voyage, en français, à la première personne, 120 mots au maximum, ton chaleureux et simple. N\'ajoute aucun fait absent des notes ; le programme prévu n\'a peut-être pas eu lieu, il sert seulement à comprendre les notes. Texte seul, sans titre ni markdown. Données : '+JSON.stringify({destination:trip().dest,jour:quand(day(j)),notes:txt,lieux_des_photos:L,programme_prevu:pr}));
+    save(id,{...items[id],k:'j',v:V,jour:j,txt,recit:q.text,...(me?{by:me}:{})});$('jmsg').textContent=''}
+  catch{$('jmsg').textContent='Claude n\'a pas pu répondre. Vos notes sont gardées, réessayez plus tard.'}$('j-go').disabled=false}
+
+/* Carnet hors connexion */
+function carnet(){
+  const t=trip(),I=info(),S=[],f=(j)=>quand(day(j)),L=l=>l.filter(Boolean);
+  S.push(['Voyage',L(['Du '+f(t.dep)+' au '+f(t.ret),t.va||t.ha?'Vol aller : '+L([t.va,t.ha]).join(', '):'',t.vr||t.hr?'Vol retour : '+L([t.vr,t.hr]).join(', '):'',t.aero?'Aéroport de départ : '+t.aero:'',t.hotel?'Hôtel : '+t.hotel:'',t.tel?'Téléphone de l\'hôtel : '+t.tel:'',t.dev&&t.taux?'1 € = '+t.taux+' '+t.dev:''])]);
+  S.push(['Urgences',arr(I.urg).map(r=>r.n+' : '+r.tel)]);
+  S.push(['Programme',list('p').sort((a,b)=>(a.jour+(a.heure||'99')).localeCompare(b.jour+(b.heure||'99'))).map(o=>f(o.jour)+(o.heure?', '+o.heure:'')+' : '+o.nom)]);
+  S.push(['Phrases utiles',arr(I.phrases).map(r=>r.fr+' : '+L([r.pr,r.loc]).join('  '))]);
+  S.push(['Entrée dans le pays',arr(I.entree).map(r=>r.t+' : '+r.d)]);S.push(['Sur place',arr(I.place).map(r=>r.t+' : '+r.d)]);
+  S.push(['Top 5',arr(I.idees).slice(0,5).map((r,i)=>(i+1)+'. '+r.n+' : '+r.d)]);
+  S.push(['Reste à préparer',valise().filter(o=>!o.done).map(o=>o.nom)]);
+  return S.filter(r=>r[1].length)}
+
+/* Préparer une destination */
+const promptFiche=t=>`Prépare la fiche pratique d'un voyage pour un voyageur de nationalité française. Destination : ${JSON.stringify([t.dest,t.pays].filter(Boolean).join(', '))}, du ${t.dep} au ${t.ret}. Vérifie en ligne les formalités (France Diplomatie en priorité), les numéros d'urgence et le taux de change. N'invente rien : laisse de côté ce que tu ne peux pas confirmer. Tout en français, phrases courtes. Réponds uniquement en JSON : {"lat":latitude décimale de la destination,"lon":longitude décimale,"dev":"code ISO de la monnaie locale","taux":nombre d'unités locales pour 1 euro,"tz":"fuseau IANA","urg":[{"n":"service","tel":"numéro"}],"entree":[{"t":"Papiers, Visa, Argent…","d":"règle"}],"place":[{"t":"Météo, Eau, Prises, Heure, Transports, Usages","d":"conseil"}],"phrases":[{"fr":"français","pr":"prononciation","loc":"langue locale"}],"idees":[{"n":"activité","d":"dix mots au plus"}],"lieux":[{"n":"quartier ou site","lat":nombre ou null,"lon":nombre ou null}],"src":[{"title":"titre","url":"adresse"}]}. 8 phrases, 8 à 10 lieux. idees : exactement les 5 incontournables de la destination, du plus au moins recommandé.`;
+/* Version téléphone : services gratuits, sans compte */
+const api=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const q=await fetch(u,{signal:c.signal});if(!q.ok)throw 0;return await q.json()}finally{clearTimeout(t)}};
+const WIKI='https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&';
+const pages=j=>Object.values(j?.query?.pages||{}).sort((a,b)=>(a.index??0)-(b.index??0));
+const court=t=>{t=String(t||'').replace(/\s*\([^()]*[^\x00-\u024F][^()]*\)/g,'').trim();if(t.length<=420)return t;const c=t.slice(0,420),i=c.lastIndexOf('. ');return i>120?c.slice(0,i+1):c+'…'};
+const fiche=p=>({n:p.title,txt:court(p.extract),url:p.fullurl||'https://fr.wikipedia.org/?curid='+p.pageid});
+const autour=async(p,m)=>pages(await api(WIKI+`generator=geosearch&ggscoord=${p.lat}%7C${p.lon}&ggsradius=${m}&ggslimit=5&prop=extracts%7Cinfo&exintro=1&explaintext=1&exsentences=4&exlimit=5&inprop=url`)).map(fiche).filter(q=>q.txt);
+const cherche=async n=>pages(await api(WIKI+'generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&exsentences=4&exlimit=5&inprop=url&gsrsearch='+encodeURIComponent(n+(n.toLowerCase().includes(trip().dest.toLowerCase())?'':' '+trip().dest)))).filter(p=>!/^Liste /.test(p.title)).map(fiche).filter(q=>q.txt);
+const position=ms=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5)}),no,{enableHighAccuracy:true,timeout:ms,maximumAge:60000}):no());
+const place=async(n,pays)=>{const L=(await api('https://geocoding-api.open-meteo.com/v1/search?count=8&language=fr&format=json&name='+encodeURIComponent(n))).results||[],z=x=>String(x||'').normalize('NFD').replace(/[^a-z]/gi,'').toLowerCase();return L.find(l=>pays&&z(l.country)===z(pays))||L[0]||null};
+const plat=x=>String(x||'').normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();
+const EURO='AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK BG MC AD ME XK GP MQ GF RE'.split(' '),MON=Object.fromEntries('EG:EGP MA:MAD TN:TND DZ:DZD TR:TRY GB:GBP CH:CHF US:USD CA:CAD MX:MXN BR:BRL AR:ARS CL:CLP PE:PEN CO:COP CU:CUP DO:DOP JP:JPY CN:CNY KR:KRW TH:THB VN:VND KH:KHR LA:LAK ID:IDR MY:MYR SG:SGD PH:PHP IN:INR LK:LKR NP:NPR MV:MVR AE:AED QA:QAR OM:OMR SA:SAR JO:JOD IL:ILS LB:LBP KE:KES TZ:TZS ZA:ZAR SN:XOF CI:XOF ML:XOF BJ:XOF CM:XAF GA:XAF MG:MGA MU:MUR SC:SCR CV:CVE AU:AUD NZ:NZD PF:XPF NC:XPF NO:NOK SE:SEK DK:DKK IS:ISK PL:PLN CZ:CZK HU:HUF RO:RON RS:RSD AL:ALL GE:GEL AM:AMD UA:UAH RU:RUB HK:HKD TW:TWD CR:CRC PA:PAB GT:GTQ BO:BOB UY:UYU PY:PYG JM:JMD ET:ETB UG:UGX RW:RWF NA:NAD BW:BWP ZM:ZMW MZ:MZN UZ:UZS KZ:KZT'.split(' ').map(x=>x.split(':')));
+const FICHES={hurghada:{"maj": "2026-12-25", "tz": "Africa/Cairo", "urg": [{"n": "Ambulance", "tel": "123"}, {"n": "Police", "tel": "122"}, {"n": "Pompiers", "tel": "180"}, {"n": "Police touristique (annoncé pour Le Caire)", "tel": "126"}, {"n": "Hôpital Nile, Hurghada", "tel": "+20 65 355 09 74"}, {"n": "Hôpital El Gouna", "tel": "+20 65 358 00 11"}], "entree": [{"t": "Papiers", "d": "Passeport ou carte d'identité valable encore 6 mois après le retour, pour les ressortissants français."}, {"t": "Visa", "d": "Obligatoire, en vente à l'aéroport à l'arrivée : 30 USD ou l'équivalent en euros, en espèces uniquement."}, {"t": "Photos", "d": "Prévoyez 2 photos d'identité, indispensables avec une carte d'identité."}, {"t": "Argent", "d": "5 000 livres égyptiennes au maximum à l'entrée, et jusqu'à 10 000 USD en devises."}], "place": [{"t": "Heure", "d": "Une heure de plus qu'en France en janvier."}, {"t": "Météo de janvier", "d": "Environ 21 °C le jour, 11 °C la nuit, mer vers 22 °C. Le vent peut être frais."}, {"t": "Eau", "d": "Buvez de l'eau en bouteille."}, {"t": "Prises", "d": "Types C et F, 220 V : les appareils français se branchent en général sans adaptateur."}, {"t": "Récif", "d": "Ne touchez ni ne ramassez le corail, et portez des chaussures d'eau."}, {"t": "Taxi", "d": "Fixez le prix avant de monter."}], "phrases": [{"fr": "Bonjour", "pr": "Salam aleikoum", "loc": "السلام عليكم"}, {"fr": "Merci", "pr": "Choukrane", "loc": "شكراً"}, {"fr": "Non merci", "pr": "La, choukrane", "loc": "لا، شكراً"}, {"fr": "S'il vous plaît", "pr": "Min fadlak", "loc": "من فضلك"}, {"fr": "Oui / Non", "pr": "Aywa / La", "loc": "أيوه / لا"}, {"fr": "Combien ça coûte ?", "pr": "Bikam da ?", "loc": "بكام ده؟"}, {"fr": "C'est trop cher", "pr": "Da ghali awi", "loc": "ده غالي أوي"}, {"fr": "Où sont les toilettes ?", "pr": "Fein el hammam ?", "loc": "فين الحمام؟"}], "idees": [{"n": "Îles Giftun en bateau", "d": "Plongée avec tuba et plage, à la journée"}, {"n": "Baptême de plongée", "d": "Avec un club certifié"}, {"n": "Excursion à Louxor", "d": "Karnak et Vallée des Rois, longue journée"}, {"n": "Désert en quad ou 4x4", "d": "Coucher de soleil dans les dunes"}, {"n": "Souk d'El Dahar", "d": "Épices et artisanat, prix à négocier"}], "lieux": [{"n": "Marina de Hurghada", "lat": 27.226, "lon": 33.844}, {"n": "Quartier de Sakkala", "lat": 27.235, "lon": 33.838}, {"n": "Vieille ville d'El Dahar", "lat": 27.253, "lon": 33.818}, {"n": "Îles Giftun", "lat": 27.22, "lon": 33.94}, {"n": "Aéroport de Hurghada", "lat": 27.178, "lon": 33.799}, {"n": "Sahl Hasheesh", "lat": 27.045, "lon": 33.89}, {"n": "El Gouna", "lat": 27.395, "lon": 33.678}, {"n": "Temple de Karnak", "lat": 25.719, "lon": 32.657}, {"n": "Vallée des Rois", "lat": 25.74, "lon": 32.602}], "src": [{"title": "France Diplomatie : entrée et séjour en Égypte", "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/egypte/conseils-aux-voyageurs-entree-sejour"}, {"title": "France Diplomatie : contacts utiles en Égypte", "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/egypte/conseils-aux-voyageurs-contacts-utiles"}], "pays": "Égypte", "dev": "EGP", "taux": 57.6, "lat": 27.257, "lon": 33.812}};
+const poseFiche=(V,j)=>{const o={k:'i',v:V,maj:j.maj||iso(new Date()),tz:String(j.tz||'')};['urg','entree','place','phrases','idees','lieux','src'].forEach(k=>o[k]=arr(j[k]).filter(r=>r&&typeof r==='object').slice(0,12));if(!items[V])return;save('i-'+V,o);const c={...items[V]},geo=bon(j.lat,j.lon);if(geo)Object.assign(c,geo);if(!c.pays&&j.pays)c.pays=j.pays;if(!c.dev&&/^[A-Z]{3}$/.test(j.dev||'')){c.dev=j.dev;if(num(j.taux)>0)c.taux=String(Math.round(num(j.taux)*100)/100)}save(V,c);conv();meteo()};
+async function prepSolo(){
+  if(prep)return;const V=prep=act,t=trip(),F=FICHES[plat(t.dest)];draw();$('i-go').disabled=true;say('Recherche des informations…');
+  try{const l=await place(t.dest,t.pays);let taux=0;const dev=l?EURO.includes(l.country_code)?'EUR':MON[l.country_code]||'':'';if(dev&&dev!=='EUR')taux=(await api('https://open.er-api.com/v6/latest/EUR').catch(()=>null))?.rates?.[dev]||0;
+    if(F){poseFiche(V,{...F,taux:taux||F.taux});say('')}
+    else if(!l)say('Destination introuvable. Vérifiez le nom et le pays.');
+    else{const w=pages(await api(WIKI+`generator=geosearch&ggscoord=${l.latitude}%7C${l.longitude}&ggsradius=10000&ggslimit=50&prop=pageviews%7Cdescription%7Ccoordinates&colimit=50&pvipdays=30`)).filter(p=>plat(p.title)!==plat(l.name)&&!/^Liste |ambassade|bataille|attentat|métro|gare |station |district|arrondissement|championnat|match|université|société|entreprise/i.test(p.title+' '+(p.description||''))).map(p=>({n:p.title,d:p.description||'',lat:p.coordinates?.[0]?.lat,lon:p.coordinates?.[0]?.lon,vu:Object.values(p.pageviews||{}).reduce((a,b)=>a+(b||0),0)})).sort((a,b)=>b.vu-a.vu),old=info();
+      const heure=(()=>{try{const d=new Date(day(t.dep).getTime()+432e5),f=z=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',day:'2-digit',hour12:false}).formatToParts(d).reduce((a,q)=>(a[q.type]=+q.value,a),{});return p.day*1440+p.hour*60+p.minute};let q=(f(l.timezone)-f('Europe/Paris'))/60;if(q>20*24)q-=0;return Math.abs(q)>24?'':q?Math.abs(q)+' h de '+(q>0?'plus':'moins')+' qu\'en France.':'La même qu\'en France.'}catch{return''}})();
+      poseFiche(V,{lat:l.latitude,lon:l.longitude,pays:l.country,tz:l.timezone,dev,taux,urg:arr(old.urg).length?old.urg:EURO.includes(l.country_code)?[{n:'Toutes urgences (Union européenne)',tel:'112'}]:[],entree:old.entree,phrases:old.phrases,place:arr(old.place).length?old.place:[{t:'Heure',d:heure||'Fuseau : '+l.timezone},{t:'Monnaie',d:dev==='EUR'?'Euro.':dev?dev+(taux?', 1 € vaut environ '+taux.toLocaleString('fr-FR',{maximumFractionDigits:2}):'')+'.':'À vérifier.'}],idees:arr(old.idees).length?old.idees:w.slice(0,5).map(q=>({n:q.n,d:q.d})),lieux:w.slice(0,12).map(({n,lat,lon})=>({n,lat,lon})),src:arr(old.src).length?old.src:[{title:'Wikipédia : lieux les plus consultés autour de '+l.name,url:'https://fr.wikipedia.org/wiki/'+encodeURIComponent(l.name)}]});
+      say(arr(old.phrases).length?'':'Le top 5 vient des lieux les plus consultés sur Wikipédia. Pour les urgences, les formalités et les phrases, utilisez « Fiche complète avec Claude » dans Carnet, Infos.')}}
+  catch{if(F){poseFiche(V,F);say('')}else say('Pas de connexion. Réessayez avec du réseau.')}
+  prep='';$('i-go').disabled=false;draw()}
+async function meteo(){
+  if(!SOLO||!act)return;const V=act,p=lieuT({...trip(),id:act}),K='voyage-meteo-'+V;let m=null;try{m=JSON.parse(localStorage.getItem(K)||'null')}catch{}
+  const show=()=>{if(V!==act)return;$('meteo').innerHTML=m?`<span class="scroll" style="display:flex;overflow-x:auto;gap:16px;padding-bottom:6px">${m.d.map(q=>`<span style="flex:none;text-align:center"><small>${esc(day(q[0]).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}))}</small><br><b style="font-size:24px;color:var(--jaune)">${Math.round(q[1])}°</b><br><small>${Math.round(q[2])}° la nuit<br>pluie ${q[3]??0} %<br>vent ${Math.round(q[4])} km/h</small></span>`).join('')}</span><small>Relevée le ${esc(new Date(m.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))}, Open-Meteo</small>`:p?'Disponible avec du réseau.':'Disponible quand la fiche de la destination est prête.'};show();
+  if(!p||m&&Date.now()-m.t<36e5)return;try{const d=(await api(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=16`)).daily;m={t:Date.now(),d:d.time.map((x,i)=>[x,d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i],d.wind_speed_10m_max[i]]).filter(q=>q[1]!=null)};try{localStorage.setItem(K,JSON.stringify(m))}catch{}show()}catch{}}
+const versClaude=q=>{const a=document.createElement('a');a.href='https://claude.ai/new?q='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()};
+let dernier=null;
+const garder=async({filename,data})=>{const f=dernier=new File([data],filename,{type:data.type||''}),u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);let ok=false;try{ok=!!navigator.canShare?.({files:[f]})}catch{}$('f-part').hidden=!ok};
+const b64=b=>new Promise((ok,no)=>{const q=new FileReader();q.onload=()=>ok(q.result);q.onerror=no;q.readAsDataURL(b)});
+async function sauver(){$('zmsg').textContent='Préparation de la copie…';try{const L=['{"voyages":1,"items":',JSON.stringify(items),',"photos":['];let k=0;for(const [id,q] of Object.entries(queue)){L.push(new Blob([(k++?',':'')+JSON.stringify({id,meta:q.meta,type:q.blob.type,data:await b64(q.blob)})]))}L.push(']}');await dl.save({filename:'sauvegarde-'+iso(new Date())+'.voyage',data:new Blob(L,{type:'application/json'})});$('zmsg').textContent='Copie enregistrée dans vos téléchargements, avec '+k+' photo(s) et clip(s).'}catch{$('zmsg').textContent='La copie a échoué. Réessayez.'}}
+async function restaurer(f){$('zmsg').textContent='Lecture de la copie…';try{const j=JSON.parse(await f.text());if(j.voyages!==1||typeof j.items!=='object')throw 0;Object.assign(items,j.items);cache();for(const q of arr(j.photos)){if(queue[q.id])continue;const [h,d]=String(q.data).split(','),b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const blob=new Blob([u],{type:q.type||'image/jpeg'});await idbDo('put',{blob,meta:q.meta},q.id);queue[q.id]={blob,meta:q.meta,src:URL.createObjectURL(blob)}}draw();$('zmsg').textContent='Copie restaurée.'}catch{$('zmsg').textContent='Ce fichier n\'est pas une sauvegarde valable.'}}
+function solo(){
+  if(!SOLO)return;dl={save:garder};$('solo').hidden=$('coller').hidden=$('l-claude').hidden=false;['amh','amis','amp','join'].forEach(i=>$(i).style.display='none');$('j-go').textContent='Mettre en forme avec Claude';
+  navigator.storage?.persist?.().catch(()=>{});if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('z-inst').hidden=false});$('z-inst').onclick=async()=>{await inst?.prompt();$('z-inst').hidden=true};
+  $('z-part').onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.share({title:'Mes voyages',text:'L\'application que j\'utilise pour mes voyages',url:u})}catch(e){if(e?.name!=='AbortError'){try{await navigator.clipboard.writeText(u);$('zmsg').textContent='Lien copié.'}catch{$('zmsg').textContent=u}}}};
+  $('z-sauv').onclick=sauver;$('z-rest').onclick=()=>$('z-file').click();$('z-file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restaurer(f)};
+  $('f-part').onclick=async()=>{try{await navigator.share({files:[dernier],text:$('r-txt').value})}catch(e){if(e?.name!=='AbortError')$('f-msg').textContent='Partage refusé. La vidéo est dans vos téléchargements.'}};
+  $('k-ouvre').onclick=()=>versClaude(promptFiche(trip()));$('k-ok').onclick=()=>{const x=$('k-txt').value,a=x.indexOf('{'),b=x.lastIndexOf('}');try{const j=JSON.parse(x.slice(a,b+1));if(!arr(j.place).length&&!arr(j.idees).length)throw 0;poseFiche(act,j);$('k-txt').value='';$('kmsg').textContent='Fiche remplie.'}catch{$('kmsg').textContent='Réponse illisible. Copiez toute la réponse de Claude, de la première à la dernière accolade.'}};
+  $('l-claude').onclick=()=>versClaude('Je suis à '+($('l-nom').value.trim()||trip().dest)+' ('+[trip().dest,trip().pays].filter(Boolean).join(', ')+'). Raconte-moi 3 anecdotes courtes, vraies et vérifiées sur cet endroit ou son quartier, puis un conseil pratique.');
+  meteo()}
+let prep='';const say=t=>{$('imsg').textContent=$('topm').textContent=t};
+async function prepare(){
+  if(SOLO)return prepSolo();
+  if(prep)return;if(!sample){say('Claude n\'est pas joignable ici. Ouvrez l\'application depuis Claude, connecté à votre compte.');return}
+  const V=prep=act,t=trip();draw();$('i-go').disabled=true;say('Claude prépare votre destination, cela peut prendre une minute…');
+  try{const web=!!(await sample.limits().catch(()=>({}))).webSearch;
+    const j=await sample.json(promptFiche(t),web?{webSearch:true}:{});
+    if(!j||typeof j!=='object'||!arr(j.place).length)throw 0;
+    const o={k:'i',v:V,maj:iso(new Date()),tz:String(j.tz||'')};['urg','entree','place','phrases','idees','lieux','src'].forEach(k=>o[k]=arr(j[k]).filter(r=>r&&typeof r==='object').slice(0,12));
+    if(!items[V]){prep='';$('i-go').disabled=false;say('');return}save('i-'+V,o);const c={...items[V]},geo=bon(j.lat,j.lon);if(geo)Object.assign(c,geo);if(geo&&(c.dev||!/^[A-Z]{3}$/.test(j.dev||'')))save(V,c);if(!c.dev&&/^[A-Z]{3}$/.test(j.dev||'')){c.dev=j.dev;if(num(j.taux)>0)c.taux=String(num(j.taux));save(V,c);conv()}
+    say(web?'':'Fiche faite sans recherche en ligne : à vérifier.')}
+  catch(e){say(e?.code==='rate_limited'?'Limite atteinte. Réessayez un peu plus tard.':'La fiche n\'a pas pu être préparée. Réessayez.')}
+  prep='';$('i-go').disabled=false;draw()}
+
+/* Musique : composée sur place, donc libre de droits */
+const AIRS={clip:{b:120,ch:[[45,57,60,64],[41,57,60,65],[48,55,60,64],[43,55,59,62]],m:[]},
+mer:{b:84,ch:[[57,64,69,73],[54,61,66,69],[50,57,62,66],[52,59,64,68]],m:[76,0,73,0,71,73,0,69,0,0,71,0,73,0,0,0],w:'triangle',p:.35},
+ville:{b:112,ch:[[48,55,60,64],[45,52,57,60],[53,57,60,65],[43,50,55,59]],m:[72,0,76,79,0,76,74,0,72,0,74,76,0,74,0,0],w:'triangle',p:.9},
+montagne:{b:92,ch:[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]],m:[74,0,0,78,0,0,81,0,78,0,76,0,74,0,0,0],w:'sine',p:.6},
+desert:{b:96,ch:[[50,57,62,66],[50,57,62,66],[51,58,63,67],[50,57,62,66]],m:[74,75,78,0,79,78,75,0,74,0,75,78,75,74,0,0],w:'sawtooth',p:1}};
+async function compose(k){
+  const A=AIRS[k],R=44100,q=60/A.b/2,L=q*128,N=Math.round(L*R),c=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,N+R*3,R),out=c.createDynamicsCompressor();out.connect(c.destination);
+  const hz=m=>440*2**((m-69)/12),echo=c.createDelay(1),fb=c.createGain();echo.delayTime.value=q*1.5;fb.gain.value=.28;echo.connect(fb);fb.connect(echo);echo.connect(out);
+  const note=(m,t,d,v,w,cut,at,e)=>{const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type=w;o.frequency.value=hz(m);f.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(f);f.connect(g);g.connect(out);if(e)g.connect(echo);o.start(t);o.stop(t+d+.05)};
+  const nb=c.createBuffer(1,R/4,R),nd=nb.getChannelData(0);let z=7;for(let i=0;i<nd.length;i++){z=(z*16807)%2147483647;nd[i]=z/1073741823-1}
+  const hit=(t,v,fr,d)=>{const o=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();o.buffer=nb;f.type='highpass';f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(f);f.connect(g);g.connect(out);o.start(t);o.stop(t+d)};
+  const drum=(t,v)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.3);o.connect(g);g.connect(out);o.start(t);o.stop(t+.32)};
+  if(k==='clip')for(let i=0;i<256;i++){const h=q/2,t=i*h,bar=i>>4,C=A.ch[bar%4],s=i%16,full=bar>0;
+    if(s%4===0){drum(t,full?.95:.6);if(full&&s%8===4){hit(t,.4,1500,.16);hit(t+.012,.25,2500,.12)}}
+    if(full)hit(t,s%4===2?.2:.05,8000,s%4===2?.09:.035);
+    if(s%4!==0)note(C[0]-(s%4===3&&s>8?0:12)+12,t,h*1.1,full?.3:.16,'sawtooth',full?520:260,.008);
+    if(s%4===2)C.slice(1).forEach(n=>{note(n+12,t,h*2.4,.09,'sawtooth',full?2400:1100,.01,1);note(n+12.08,t,h*2.4,.07,'sawtooth',full?2400:1100,.01)});
+    const a=[0,2,1,3,2,3,1,2][i%8];if(full&&(bar%8<4||s%2===0))note(C[a||1]+24,t,h*1.8,.07,'square',1900,.005,1);
+    const M=[76,0,0,76,0,0,72,0,74,0,0,72,0,71,0,0][s];if(bar%8>=4&&M)note(M+(bar%4===3?-2:0),t,h*3,.17,'triangle',3200,.006,1);
+    if(bar%8===7&&s>=8)hit(t,.05+.03*(s-8),2500,.05)}
+  else for(let i=0;i<128;i++){const t=i*q,bar=i>>3,C=A.ch[bar%4],s=i%8;
+    if(!s){C.forEach(n=>note(n+(n<55?12:0),t,q*9,.07,'triangle',900,q*1.5));note(C[0]-12,t,q*5,.3,'sine',400,.02)}
+    if(s===5)note(C[0]-12,t,q*3,.2,'sine',400,.02);
+    note(C[[0,2,1,3,2,1,3,2][s]]+12,t,q*2.2,.1,'triangle',2200,.006,1);
+    const m=A.m[i%16];if(m&&bar%8>1){const sh=k==='desert'?(bar%4===2?1:0):[0,k==='ville'||k==='montagne'?-3:-3,k==='ville'?5:-7,-5][bar%4],ok=C.map(x=>x%12);let n=m+sh;if(k!=='desert'&&!ok.includes((n%12+12)%12)&&s%4===0)n=[...Array(7)].map((_,j)=>n-3+j).find(x=>ok.includes(x%12))??n;note(n,t,q*2.6,A.w==='sawtooth'?.07:.15,A.w,A.w==='sawtooth'?1500:2600,.012,1)}
+    if(bar>1){if(k==='desert'){if([0,3,4].includes(s))drum(t,s===3?.28:.42);if([1,2,5,6,7].includes(s))hit(t,s===6?.12:.05,3500,.07)}else{if(s===0||s===4&&A.p>.5)drum(t,.38*A.p);hit(t,(s%2?.05:.025)*A.p,7000,.05);if(s===4)hit(t,.13*A.p,1800,.13)}}}
+  const b=await c.startRendering(),o=c.createBuffer(2,N,R);for(let h=0;h<2;h++){const a=b.getChannelData(h),d=o.getChannelData(h);d.set(a.subarray(0,N));for(let i=N;i<a.length;i++)d[i-N]+=a[i];let mx=0;for(const v of d)mx=Math.max(mx,Math.abs(v));if(mx)for(let i=0;i<N;i++)d[i]*=.8/mx}
+  return o}
+let genre='album';const airs={};let perso=null,ac=null;
+const airK=()=>{const v=$('m-mus').value;return AIRS[v]?v:genre==='bv'||$('m-style').value==='dyn'?'clip':trip().decor in AIRS?trip().decor:'mer'};
+async function musique(){const v=$('m-mus').value;if(v==='non')return null;if(v==='perso'&&perso)return perso;const k=airK();return airs[k]??=await compose(k)}
+
+/* Globe */
+let terreP=null;
+const textures=()=>terreP??=new Promise((ok,no)=>{const f=()=>Promise.all(['jour','nuit'].map(async k=>{const m=new Image();m.src=TERRE[k];await m.decode();return m})).then(ok,no);if(window.TERRE)f();else{const e=document.createElement('script');e.src='terre.js';e.onload=f;e.onerror=no;document.head.append(e)}});
+function Terre(cv){
+  const fs=`precision highp float;uniform vec2 r,c;uniform float a,la,lo,k;uniform sampler2D j,n;
+  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+  void main(){vec2 f=gl_FragCoord.xy,p=(f-c)/a;float d=dot(p,p),l=sqrt(d);vec3 sun=normalize(vec3(-.62,.5,.62)),o=vec3(.008,.02,.05);
+   vec2 g=floor(f/(3.*k));float s=h(g);if(s>.9965){vec2 q=fract(f/(3.*k))-.5;o+=vec3(.75,.85,1.)*(s-.9965)*230.*smoothstep(.5,.1,length(q));}
+   float lum=.35+.65*smoothstep(-1.,1.,dot(normalize(p+1e-4),normalize(sun.xy)));
+   if(l<1.){float z=sqrt(1.-d);vec3 v=vec3(p,z);float cl=cos(la),sl=sin(la);float y=v.y*cl+z*sl,zz=-v.y*sl+z*cl;
+    vec2 u=vec2(fract((lo+atan(v.x,zz))/6.2831853+.5),.5-asin(clamp(y,-1.,1.))/3.14159265);
+    vec3 J=texture2D(j,u).rgb,N=texture2D(n,u).rgb;float e=dot(v,sun),t=smoothstep(-.12,.38,e);
+    J=pow(J,vec3(.86))*1.22;float eau=smoothstep(.02,.16,J.b-J.r);J+=vec3(.0,.035,.06)*eau;
+    vec3 hh=normalize(sun+vec3(0.,0.,1.));float sp=pow(max(dot(v,hh),0.),42.)*eau*.55;
+    o=J*(.12+1.05*max(e,0.))*t+N*vec3(1.25,1.05,.8)*(1.-t)*1.25+sp*vec3(1.,.93,.8);
+    float b=pow(1.-z,2.6);o+=vec3(.25,.6,1.)*b*(.12+.95*t);o=mix(o,vec3(.3,.65,1.)*lum*.6,smoothstep(.985,1.,l));}
+   else{float x=l-1.;o+=vec3(.2,.52,1.)*(exp(-x*17.)*.62+exp(-x*5.)*.16)*lum;}
+   gl_FragColor=vec4(o,1.);}`;
+  const R=Math.PI/180,gl=cv.getContext('webgl',{antialias:false}),U={};if(!gl)return null;
+  const sh=(t,q)=>{const x=gl.createShader(t);gl.shaderSource(x,q);gl.compileShader(x);return x},p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;
+  gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(p,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+  ['r','c','a','la','lo','k','j','n'].forEach(k=>U[k]=gl.getUniformLocation(p,k));gl.uniform1i(U.j,0);gl.uniform1i(U.n,1);
+  [[18,52,96],[4,8,18]].forEach((c,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(c));[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q[0],q[1]))});
+  const max=gl.getParameter(gl.MAX_TEXTURE_SIZE),pret=textures().then(l=>l.forEach((m,i)=>{let q=m;if(m.naturalWidth>max){q=document.createElement('canvas');q.width=max;q.height=max/2;q.getContext('2d').drawImage(m,0,0,max,max/2)}gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,q)})).catch(()=>{});
+  return{pret,cv,dessine(w,h,x,y,a,la,lo,k){gl.viewport(0,0,w,h);gl.uniform2f(U.r,w,h);gl.uniform2f(U.c,x,h-y);gl.uniform1f(U.a,a);gl.uniform1f(U.la,la*R);gl.uniform1f(U.lo,lo*R);gl.uniform1f(U.k,k);gl.drawArrays(gl.TRIANGLES,0,3)}}}
+const bon=(a,b)=>typeof a==='number'&&typeof b==='number'&&Math.abs(a)<=90&&Math.abs(b)<=180?{lat:a,lon:b}:null;
+const lieuT=o=>bon(o.lat,o.lon)||arr(items['i-'+o.id]?.lieux).map(l=>bon(l.lat,l.lon)).find(Boolean)||null;
+const G=(()=>{
+  const cv=$('terre'),R=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches;let moteur=null,la=22,lo=20,zo=1,cible=null,pts=[],big=false,last=0,touch=0,drag=null,bouge=false,W=1,H=1,D=1;
+  function init(){moteur=Terre(cv)}
+  const geo=()=>{const a=(big?Math.min(W,H)*.46:Math.min(W*.62,H*.56))*zo;return{a,x:W/2,y:big?H*.52:H*.66}};
+  const proj=(p,g)=>{const f=p.lat*R,d=(p.lon-lo)*R,b=la*R,z=Math.sin(f)*Math.sin(b)+Math.cos(f)*Math.cos(d)*Math.cos(b);return[g.x+Math.cos(f)*Math.sin(d)*g.a,g.y-(Math.sin(f)*Math.cos(b)-Math.cos(f)*Math.cos(d)*Math.sin(b))*g.a,z]};
+  function pas(t){requestAnimationFrame(pas);if($('hero').hidden||document.hidden)return;const dt=Math.min(.05,(t-last)/1000);last=t;
+    const w=cv.clientWidth,h=cv.clientHeight;D=Math.min(devicePixelRatio||1,1.5);if(w!==W||h!==H||cv.width!==Math.round(w*D)){W=w;H=h;cv.width=Math.round(w*D);cv.height=Math.round(h*D)}
+    if(cible){const dl=((cible.lon-lo+540)%360)-180,q=still?1:1-Math.exp(-dt*2.6);lo+=dl*q;la+=(cible.lat-la)*q;if(Math.abs(dl)+Math.abs(cible.lat-la)<.05&&big)cible=null}
+    else if(!drag&&big&&!still&&t-touch>4000)lo+=dt*4;
+    lo=((lo+540)%360)-180;const g=geo();
+    moteur?.dessine(cv.width,cv.height,g.x*D,g.y*D,g.a*D,la,lo,D);
+    pts.forEach(p=>{const[x,y,z]=proj(p,g),e=p.el;if(!e)return;e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;const v=z>.08;if(p.v!==v){p.v=v;e.style.visibility=v?'visible':'hidden'}})}
+  const P=new Map();
+  cv.addEventListener('pointerdown',e=>{if(!big&&e.pointerType!=='mouse')return;P.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);drag=true;cible=null});
+  cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],k=57/geo().a;
+    if(P.size===2){const q=[...P.entries()].find(([i])=>i!==e.pointerId)[1],d=a=>Math.hypot(a[0]-q[0],a[1]-q[1]);zo=Math.max(.7,Math.min(4,zo*d(n)/(d(o)||1)))}else{lo-=(n[0]-o[0])*k;la=Math.max(-85,Math.min(85,la+(n[1]-o[1])*k))}P.set(e.pointerId,n);touch=performance.now()});
+  const fin=e=>{P.delete(e.pointerId);drag=P.size>0||null;touch=performance.now()};cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
+  cv.addEventListener('wheel',e=>{if(!big)return;e.preventDefault();zo=Math.max(.7,Math.min(4,zo*(e.deltaY<0?1.1:.9)))},{passive:false});
+  return{init(){init();requestAnimationFrame(pas)},mode(b){if(big===b)return;big=b;zo=1;$('gz').hidden=!b;if(!b)drawG()},zoom(k){zo=Math.max(.7,Math.min(4,zo*k));touch=performance.now()},vers(p){if(p){cible=p;touch=performance.now()}},set(l){pts=l}}
+})();
+const COUL={fait:'#ff6a4d',venir:'#ffd21f',photo:'#8fe9ff'};
+let gkey='',gact='';
+function drawG(){
+  const gl=tab==='globe';$('hdest').textContent=gl||!act?'Mes voyages':trip().dest;['dates','count','countl'].forEach(i=>$(i).hidden=gl);
+  const n=iso(new Date()),T=trips().map(o=>({id:o.id,nom:o.dest,pays:o.pays||'',e:o.ret<n?'fait':'venir',p:lieuT(o),t:1,dep:o.dep})),O=all('g').map(o=>({id:o.id,nom:o.nom,pays:o.pays||'',e:'fait',p:bon(o.lat,o.lon)}));
+  const seen=new Set(),F=all('f').filter(o=>bon(o.lat,o.lon)).filter(o=>{const k=o.lat.toFixed(1)+o.lon.toFixed(1);if(seen.has(k))return false;seen.add(k);return true}).slice(0,60);
+  const L=[...T,...O],V=L.filter(o=>o.p),key=JSON.stringify([V,F.map(o=>o.id),act,tab==='globe']);
+  if(key!==gkey){gkey=key;$('pts').innerHTML=(tab==='globe'?F.map(o=>`<button class="ph" style="--c:${COUL.photo}" data-f="${esc(o.id)}" aria-label="Photo ${esc(o.lieu||'')}"></button>`).join(''):'')+V.map(o=>`<button data-go="${esc(o.id)}" class="${o.id===act?'on':''}" style="--c:${COUL[o.e]}" aria-label="${esc(o.nom)}">${tab==='globe'||o.id===act?`<span>${esc(o.nom)}</span>`:''}</button>`).join('');
+    const E=[...$('pts').children],Q=[...(tab==='globe'?F.map(o=>bon(o.lat,o.lon)):[]),...V.map(o=>o.p)];G.set(Q.map((p,i)=>({...p,el:E[i]})))}
+  const cur=V.find(o=>o.id===act);if(tab!=='globe'&&cur&&gact!==act+cur.p.lat){gact=act+cur.p.lat;G.vers(cur.p)}if(tab==='globe')gact='';
+  const fait=L.filter(o=>o.e==='fait'),pays=new Set(L.map(o=>o.pays.trim().toLowerCase()).filter(Boolean));
+  $('stat').innerHTML=[[fait.length,fait.length>1?'lieux visités':'lieu visité'],[L.length-fait.length,'à venir'],[pays.size,'pays']].map(r=>`<div><b>${r[0]}</b><small>${r[1]}</small></div>`).join('');
+  put($('lg'),L.map(o=>`<li class="row"><i class="pt" style="--c:${COUL[o.e]}"></i><button class="g" data-go="${esc(o.id)}">${esc(o.nom)}${o.pays?` <small>${esc(o.pays)}</small>`:''}${o.p?'':'<br><small>Position inconnue : préparez la fiche dans Carnet, Infos</small>'}</button>${o.t?`<button class="alt" data-open="${esc(o.id)}">Ouvrir</button>`:x(o.id,o.nom)}</li>`).join('')||'<li><small>Aucun lieu pour le moment.</small></li>');
+}
+
+/* Réseaux */
+const RS={tiktok:['TikTok','https://www.tiktok.com/@'],instagram:['Instagram','https://www.instagram.com/'],youtube:['YouTube','https://www.youtube.com/@'],facebook:['Facebook','https://www.facebook.com/'],bereal:['BeReal','https://bere.al/']};
+const reso=()=>items.reseaux||{},lien=(k,v)=>/^https:\/\//i.test(v)?v:/^(www\.|[a-z]+\.com)/i.test(v)?'https://'+v:RS[k][1]+encodeURIComponent(v.replace(/^@/,''));
+const signe=()=>{for(const k in RS){const v=reso()[k]||'';if(v&&!/[/.]com|bere\.al\/|^http|^www/i.test(v))return '@'+v.replace(/^@/,'')}return''};
+const legende=()=>{const t=trip(),h=x=>'#'+String(x).normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase(),L=[...new Set(photos().map(o=>o.lieu).filter(Boolean))].slice(0,4);return `${t.dest}${t.pays?', '+t.pays:''} en vidéo.${L.length?'\n'+L.join(', ')+'.':''}\n\n${[t.dest,t.pays,'voyage','travel','vacances'].filter(Boolean).map(h).join(' ')}`};
+const BV={t1:'Envie de voyager ?',t2:'Voici notre prochaine destination',t3:'On te fait découvrir les plus beaux lieux de la planète',fin:'Alors, suis-nous !',nom:''};
+let txtT='';
+function drawR(){for(const k in RS){const e=$('r-'+k);if(e!==document.activeElement&&e.value!==(reso()[k]||''))e.value=reso()[k]||''}
+  put($('rl'),Object.keys(RS).filter(k=>reso()[k]).map(k=>`<a href="${esc(lien(k,reso()[k]))}" target="_blank" rel="noopener">Ouvrir ${RS[k][0]}</a>`).join(''));
+  for(const k in BV){const e=$('b-'+k);if(e!==document.activeElement)e.value=reso()['b_'+k]||(k==='nom'?signe():BV[k])}
+  if(txtT!==act){txtT=act;$('r-txt').value=legende()}}
+
+/* Montage */
+let run=0,rec=null;
+async function pic(o){const b=queue[o.id]?queue[o.id].blob:await(await fetch(o.src)).blob();const u=URL.createObjectURL(b);if(o.vid){const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.preload='auto';v.src=u;await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;setTimeout(no,15000);v.load()});v.naturalWidth=v.videoWidth;v.naturalHeight=v.videoHeight;v.u=u;v.play().catch(()=>{});return v}
+  const im=new Image();im.src=u;await im.decode();im.u=u;return im}
+function cover(c,m,x,y,w,h,z=1,px=0,py=0){const a=m.naturalWidth||m.width,b=m.naturalHeight||m.height,k=Math.max(w/a,h/b)*z;c.drawImage(m,x+(w-a*k)/2+px,y+(h-b*k)/2+py,a*k,b*k)}
+function scene(c,P,im,mini,load){
+  const W=720,H=1280,F='Rubik,system-ui,sans-serif',sty=genre==='bv'?'dyn':$('m-style').value,pace=+$('m-dur').value,title=$('m-titre').value||'Mon voyage',sub=genre!=='bv'&&$('m-jour').value?quand(day($('m-jour').value)):$('dates').textContent;
+  const beat=$('m-mus').value==='perso'||$('m-mus').value==='non'?.5:60/AIRS[airK()].b,nb=x=>Math.max(1,Math.round(x/beat))*beat,dyn=sty==='dyn';
+  const cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-cl(x))**4,back=x=>{x=cl(x)-1;return 1+2.7*x*x*x+1.7*x*x};
+  const T0=nb(dyn?2:3),seg=[];let t0=T0;
+  for(let i=0,j=0;i<P.length;j++){const tri=dyn&&j%6===4&&P.length-i>3&&!P.slice(i,i+3).some(o=>o.vid),L=!tri&&P[i].vid?nb(dyn?2:pace*1.4):dyn?nb(tri?pace*.9:pace*[.7,.7,.35,.35,.7,.5][j%6]):nb(pace*(sty==='cine'?1.25:1));seg.push({i,n:tri?3:1,t:t0,d:L,j,tri});t0+=L;i+=tri?3:1}
+  const end=t0+nb(2.5),TR=['zoom','pan','flash','glitch','monte','tourne'];
+  const wide=m=>(m.naturalWidth||m.width)>(m.naturalHeight||m.height)*1.1;
+  const one=(i,p,z=1,px=0,py=0,al=1)=>{const m=im[i]||mini[i];c.globalAlpha=al;if(!m){c.fillStyle='#0c1c3a';c.fillRect(0,0,W,H);c.globalAlpha=1;return}
+    if(wide(m)&&sty!=='cine'){c.save();c.imageSmoothingEnabled=true;cover(c,mini[i]||m,0,0,W,H,1.3*z,px,py);c.fillStyle='rgba(4,10,24,.35)';c.fillRect(0,0,W,H);const w=W*.98*z,h=w*(m.naturalHeight||m.height)/(m.naturalWidth||m.width),q=Math.min(1.25,820*z/h);const ww=w*q,hh=h*q;c.beginPath();c.rect(0,(H-hh)/2+py-40,W,hh);c.clip();c.drawImage(m,(W-ww)/2+px+(dyn?(p-.5)*-40:0),(H-hh)/2+py-40,ww,hh);c.restore()}
+    else cover(c,m,0,0,W,H,z,px,py);c.globalAlpha=1};
+  const body=(g,p,z=1,px=0,py=0,al=1)=>{
+    if(g.tri){const t=p*g.d;for(let k=0;k<3;k++){const e=back((t-k*beat/2)/.35),h=H/3,m=im[g.i+k]||mini[g.i+k];if(t<k*beat/2)continue;c.save();c.beginPath();c.rect(0,k*h+4,W,h-8);c.clip();c.translate((k%2?1:-1)*W*(1-e)+px,py);if(m)cover(c,m,0,k*h,W,h,1.08+.08*p);c.restore()}return}
+    const dir=g.j%2?1-p:p;one(g.i,p,z*(1.03+(dyn?.13:.09)*dir),px+(dyn?0:(p-.5)*24),py,al)};
+  const words=(txt,t,x,y,size,max,mid)=>{ // mots qui surgissent un par un
+    let z=size;c.textAlign='left';const w=txt.replace(/ ([!?:;])/g,'\u00a0$1').split(' ').filter(Boolean),lines=[];c.font=`800 ${z}px ${F}`;const big=Math.max(...w.map(v=>c.measureText(v).width));if(big>max){z=Math.floor(z*max/big);c.font=`800 ${z}px ${F}`}
+    let l=[],lw=0;const sp=c.measureText(' ').width;w.forEach(v=>{const n=c.measureText(v).width;if(l.length&&lw+sp+n>max){lines.push([l,lw]);l=[];lw=0}lw+=(l.length?sp:0)+n;l.push([v,n])});lines.push([l,lw]);
+    let yy=y-(lines.length-1)*z*1.02,k=0;lines.forEach(([l,lw])=>{let xx=mid?x-lw/2:x;l.forEach(([v,n])=>{const q=(t-k++*.09)/.28;if(q>0){const e=back(q);c.save();c.globalAlpha=cl(q*2);c.translate(xx+n/2,yy-z*.35);c.scale(.5+.5*e,.5+.5*e);c.rotate((1-e)*-.12);c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=18;c.fillStyle='#fff';c.fillText(v,-n/2,z*.35);c.restore()}xx+=n+sp});yy+=z*1.02});return yy};
+  const shade=()=>{const g=c.createLinearGradient(0,H*.6,0,H);g.addColorStop(0,'rgba(2,6,16,0)');g.addColorStop(1,'rgba(2,6,16,.75)');c.fillStyle=g;c.fillRect(0,H*.6,W,H*.4)};
+  const label=(g,t)=>{const o=P[g.i],prev=g.i?P[g.i-1]:null,neuf=!prev||prev.lieu!==o.lieu||quand(prev.t)!==quand(o.t),d=quand(o.t);
+    if(sty==='doux'){shade();c.fillStyle='#fff';c.textAlign='left';c.font='700 42px '+F;c.fillText(o.lieu||d,44,H-104,632);if(o.lieu){c.font='400 28px '+F;c.fillText(d,44,H-58,632)}return}
+    if(sty==='cine'){c.fillStyle='#000';c.fillRect(0,0,W,150);c.fillRect(0,H-150,W,150);if(neuf){c.globalAlpha=cl(t/.8)*cl((g.d-t)/.6);c.textAlign='center';c.fillStyle='#fff';c.font='500 38px '+F;c.fillText(o.lieu||d,W/2,H-82,640);c.font='400 25px '+F;if(o.lieu)c.fillText(d,W/2,H-42,640);c.globalAlpha=1}return}
+    if(!neuf||g.tri)return;shade();words(o.lieu||d,t-.08,44,H-150,92,632);if(o.lieu){const e=ease((t-.3)/.35);if(e>0){c.globalAlpha=e;c.font='700 30px '+F;const w=c.measureText(d).width+36;c.fillStyle='#ffd21f';c.fillRect(44,H-120,w*e,52);c.save();c.beginPath();c.rect(44,H-120,w*e,52);c.clip();c.fillStyle='#040a18';c.textAlign='left';c.fillText(d,62,H-84);c.restore();c.globalAlpha=1}}};
+  const smear=(n,f)=>{for(let k=0;k<n;k++)f(k/n,1/(k+1))};
+  const into=(a,b,g,x)=>{ // transition vers g : x de 0 à 1
+    const e=ease(x),T=TR[g.j%6];
+    if(T==='zoom')smear(4,(k,al)=>{c.globalAlpha=1;c.save();c.globalAlpha=al;const z=1+(1-e)*(.9+k*.25);c.translate(W/2,H/2);c.scale(z,z);c.translate(-W/2,-H/2);b(al);c.restore()});
+    else if(T==='pan'||T==='monte'){const v=T==='monte',D=v?H:W;smear(4,(k,al)=>{const o=(1-e)*D+(1-x)*k*110;c.save();c.translate(v?0:o-D,v?o-D:0);a(al);c.restore();c.save();c.translate(v?0:o,v?o:0);b(al);c.restore()})}
+    else if(T==='flash'){b(1);c.fillStyle=`rgba(255,250,235,${.75*(1-x)})`;c.fillRect(0,0,W,H)}
+    else if(T==='glitch'){b(1);const s=Math.floor(x*7)+g.j*13,rn=n=>{const v=Math.sin((s*31+n)*12.9898)*43758.5453;return v-Math.floor(v)};for(let k=0;k<9;k++){const y=rn(k)*H,h=20+rn(k+20)*110,o=(rn(k+40)-.5)*190*(1-x);c.save();c.beginPath();c.rect(0,y,W,h);c.clip();c.translate(o,0);b(1);c.globalCompositeOperation='screen';c.fillStyle=k%2?`rgba(255,0,70,${.5*(1-x)})`:`rgba(0,225,255,${.5*(1-x)})`;c.fillRect(-W,y,W*3,h);c.restore()}}
+    else{a(1);c.save();c.translate(W/2,H/2);c.rotate((1-e)*.9);c.scale(.25+.75*e,.25+.75*e);c.translate(-W/2,-H/2);c.beginPath();c.rect(0,0,W,H);c.clip();b(1);c.restore()}
+    c.globalAlpha=1};
+  const intro=t=>{const p=t/T0;
+    if(sty==='dyn'){const k=Math.floor(t/beat)%Math.min(4,P.length),f=(t%beat)/beat;one(k,f,1.12+.12*(1-ease(f)));c.fillStyle='rgba(4,10,28,.42)';c.fillRect(0,0,W,H);words(title,t,W/2,H/2+20,136,650,true);const e=ease((t-.5)/.4);if(e>0){c.globalAlpha=e;c.textAlign='center';c.fillStyle='#ffd21f';c.font='700 32px '+F;c.fillText(sub,W/2,H/2+100+30*(1-e),660);c.globalAlpha=1}}
+    else{one(0,p,1.02+.08*p);c.fillStyle=`rgba(2,6,16,${sty==='cine'?1-.55*cl(t/1.6):.4})`;c.fillRect(0,0,W,H);c.globalAlpha=cl((t-.3)/.9);c.textAlign='center';c.fillStyle='#fff';c.font='800 84px '+F;c.fillText(title,W/2,H/2,650);c.font='400 32px '+F;c.fillText(sub,W/2,H/2+66,650);c.globalAlpha=1;if(sty==='cine'){c.fillStyle='#000';c.fillRect(0,0,W,150);c.fillRect(0,H-150,W,150)}}};
+  const outro=t=>{c.fillStyle='#040a18';c.fillRect(0,0,W,H);const M=Array.from({length:12},(_,k)=>{const i=Math.floor(k*P.length/12);return mini[i]||mini[0]});M.forEach((m,k)=>{if(!m)return;const e=back((t-k*.05)/.35);if(t<k*.05)return;const x=k%3*240,y=(k/3|0)*320;c.save();c.translate(x+120,y+160);c.scale(e,e);cover(c,m,-118,-158,236,316);c.restore()});c.fillStyle='rgba(4,10,28,.5)';c.fillRect(0,0,W,H);words('À bientôt',t-.45,W/2,H/2+30,128,650,true);c.globalAlpha=cl((t-.9)/.4);c.fillStyle='#ffd21f';c.textAlign='center';c.font='700 32px '+F;c.fillText(signe()||title+', '+P.length+' photos',W/2,H/2+100,650);c.globalAlpha=1};
+  const draw=t=>{c.globalAlpha=1;c.setTransform(1,0,0,1,0,0);c.fillStyle='#040a18';c.fillRect(0,0,W,H);
+    if(t<T0)return intro(t);
+    const last=seg[seg.length-1];if(t>=last.t+last.d)return outro(t-last.t-last.d);
+    const n=seg.findIndex(g=>t<g.t+g.d),g=seg[n],pr=seg[n-1],u=t-g.t,p=u/g.d,nx=seg[n+1];
+    for(let k=g.i;k<g.i+g.n+4;k++)load(k);for(const k in im)if(k<(pr?pr.i:0)&&im[k]&&+k>3){im[k].pause?.();URL.revokeObjectURL(im[k].u);im[k]=undefined}
+    const D=dyn?Math.min(.38,g.d*.45):.9,A=al=>{if(pr)body(pr,1,1,0,0,al);else{c.globalAlpha=al;one(0,1,1.12,0,0,al)}},pulse=dyn?1+.045*Math.exp(-((t/beat)%1)*5):1;
+    if(u<D){if(dyn)into(A,al=>body(g,p,pulse,0,0,al),g,u/D);else{A(1);body(g,p,1,0,0,cl(u/D));if(sty==='cine'){const x=u/D,q=c.createRadialGradient(W*x*1.4,H*.35,20,W*x*1.4,H*.35,620);q.addColorStop(0,`rgba(255,170,80,${.55*Math.sin(Math.PI*x)})`);q.addColorStop(1,'rgba(255,120,40,0)');c.save();c.globalCompositeOperation='screen';c.fillStyle=q;c.fillRect(0,0,W,H);c.restore()}}}
+    else body(g,p,pulse);
+    label(g,u)};
+  if(genre==='bv'){
+    const t=trip(),pos=lieuT({...t,id:act}),top=arr(info().idees).slice(0,3),pub=$('b-nom').value.trim()||signe(),bt=k=>$('b-'+k).value.trim(),n=Math.min(4,P.length);
+    globeV??=Terre(Object.assign(document.createElement('canvas'),{width:W,height:H}));
+    const cartes=n?0:top.length,A0=nb(2),A=A0+nb(2.5),B=A+nb(2.5),C=B+cartes*nb(1),D1=C+n*nb(.7),D2=D1+(bt('t3')?nb(2.5):0),E=D2+nb(3),dd=(()=>{const a=day(t.dep),b=day(t.ret),m={day:'numeric',month:'long'};return 'On part du '+(a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()?a.getDate():a.toLocaleDateString('fr-FR',m))+' au '+b.toLocaleDateString('fr-FR',m)})(),la0=pos?pos.lat:20,lo0=pos?pos.lon:15,mix=(a,b,x)=>a+(b-a)*x,io=x=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)};
+    const globe=(la,lo,a,y,noir=0)=>{if(globeV){globeV.dessine(W,H,W/2,y,a,la,lo,2);c.drawImage(globeV.cv,0,0)}else{c.fillStyle='#02060f';c.fillRect(0,0,W,H);c.fillStyle='#1766f5';c.beginPath();c.arc(W/2,y,a,0,7);c.fill()}if(noir){c.fillStyle=`rgba(2,6,16,${noir})`;c.fillRect(0,0,W,H)}};
+    const point=(x,y,q,col='#ffd21f',s=1)=>{for(let k=0;k<2;k++){const w=(q*1.1+k*.5)%1;c.globalAlpha=1-w;c.strokeStyle=col;c.lineWidth=5*s;c.beginPath();c.arc(x,y,(16+70*w)*s,0,7);c.stroke()}c.globalAlpha=1;c.fillStyle='#02060f';c.beginPath();c.arc(x,y,20*s,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(x,y,14*s,0,7);c.fill()};
+    const pastille=(txt,y,q,fond='#ffd21f',enc='#04101f',z=36)=>{const e=back(q/.35);if(q<=0||!txt)return;c.font=`800 ${z}px ${F}`;const w=Math.min(660,c.measureText(txt).width+56),h=z*1.9;c.save();c.translate(W/2,y);c.scale(e,e);c.fillStyle=fond;c.beginPath();c.roundRect?c.roundRect(-w/2,-h/2,w,h,h/2):c.rect(-w/2,-h/2,w,h);c.fill();c.fillStyle=enc;c.textAlign='center';c.fillText(txt,0,z*.35,w-40);c.restore()};
+    const FOND=['#d9330f','#1766f5','#d6106f','#7a2cf0','#00805f'];
+    const carte=(i,q)=>{const f=FOND[i%5],jaune=f==='#ffd21f',o=top[i];c.fillStyle=f;c.fillRect(0,0,W,H);const m=P.length?mini[i%Math.min(4,P.length)]:null;if(m){c.globalAlpha=.35;cover(c,im[i%Math.min(4,P.length)]||m,0,0,W,H,1.1+.05*q);c.globalAlpha=1}
+      c.save();c.globalAlpha=.2;c.fillStyle=jaune?'#d9330f':'#fff';c.font=`800 900px ${F}`;c.textAlign='center';c.fillText(i+1,W/2+(1-ease(q/.5))*300-q*20,960);c.restore();
+      c.fillStyle=jaune?'#04101f':'#ffd21f';c.textAlign='left';c.font='800 210px '+F;const e=back(q/.3);c.save();c.translate(50,420);c.scale(e,e);c.fillText(i+1,0,0);c.restore();
+      const y=words(String(o.n),q-.05,50,900,104,620);c.font='500 42px '+F;c.globalAlpha=cl((q-.2)/.2);c.fillStyle='#fff';let l='',yy=y+0;for(const v of String(o.d).split(' ')){if(l&&c.measureText(l+' '+v).width>620){c.fillText(l,50,yy);yy+=48;l=v}else l=l?l+' '+v:v}c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=10;c.fillText(l,50,yy);c.shadowBlur=0;c.globalAlpha=1};
+    const plan=T=>{ // scène à l'instant T, sans transition
+      if(T<B){const x=io(T/(A*1.05)),y=H*.56;globe(mix(8,la0,x),lo0-(1-x)*300,mix(230,880,io((T-A*.35)/(A*.8)))+(T>A?(T-A)*26:0),y,T>A?.38*cl((T-A)/.4):0);
+        if(T<A0){c.globalAlpha=1;words(bt('t1'),T-.1,W/2,330,130,650,true)}
+        else if(T<A){words(bt('t2'),T-A0-.05,W/2,360,96,650,true)}
+        else{if(pos)point(W/2,y,T-A);const q=T-A;const yb=words(t.dest,q-.05,W/2,400,150,660,true);c.globalAlpha=cl((q-.4)/.3);c.textAlign='center';c.fillStyle='#fff';c.font='700 44px '+F;c.fillText(t.pays||'',W/2,yb-70,640);c.globalAlpha=1;pastille(dd,1010,q-.6)}
+        return}
+      if(T<C){const L=nb(1),i=Math.min(cartes-1,Math.floor((T-B)/L));return carte(i,T-B-i*L)}
+      if(T<D1){const L=nb(.7),i=Math.min(n-1,Math.floor((T-C)/L)),k=Math.floor(i*P.length/n),q=(T-C-i*L)/L;return one(i<4&&P.length<=6?i:k in mini?k:i%Math.min(4,P.length),q,1.05+.12*q)}
+      if(T<D2){const q=T-D1;globe(18,lo0+40+q*75,mix(360,430,q/2.5),H*.68,.1);words(bt('t3'),q-.05,W/2,520,82,650,true);return}
+      const q=T-D2;globe(la0*mix(1,.6,io(q/3)),lo0+q*14,mix(700,300,io(q/1.6)),H*.6,.12);words(bt('fin'),q-.1,W/2,350,136,650,true);pastille(pub||t.dest,480,q-.6,'#ffd21f','#04101f',46);const N=Object.keys(RS).filter(k=>reso()[k]).map(k=>RS[k][0]).join('  ');c.globalAlpha=cl((q-1.3)/.4);c.textAlign='center';c.fillStyle='#fff';c.font='700 34px '+F;c.fillText(N,W/2,1130,660);c.globalAlpha=1};
+    const cuts=[B,A0<0?0:B,...Array.from({length:Math.max(0,cartes-1)},(_,i)=>B+(i+1)*nb(1)),C,...Array.from({length:Math.max(0,n-1)},(_,i)=>C+(i+1)*nb(.7)),D1,D2].filter((v,i,a)=>v<E&&a.indexOf(v)===i);
+    for(let k=0;k<n;k++)load(Math.floor(k*P.length/n));
+    return{end:E,pret:globeV?.pret,draw(T){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;let k=-1;cuts.forEach((v,i)=>{if(T>=v)k=i});const x=k<0?1:(T-cuts[k])/.34;
+      if(x<1){ // plans figés dans deux images pour garder une transition fluide
+        if(fige.k!==k){fige.k=k;plan(cuts[k]-.001);fige.a.getContext('2d').drawImage(c.canvas,0,0)}c.globalAlpha=1;plan(T);fige.b.getContext('2d').drawImage(c.canvas,0,0);
+        into(al=>{c.globalAlpha=al;c.drawImage(fige.a,0,0)},al=>{c.globalAlpha=al;c.drawImage(fige.b,0,0)},{j:[1,4,0,3,5,2][k%6]},x)}
+      else plan(T)}}}
+  return{draw,end}}
+let globeV=null;const fige={k:-1,a:Object.assign(document.createElement('canvas'),{width:720,height:1280}),b:Object.assign(document.createElement('canvas'),{width:720,height:1280})};
+async function film(record,g){
+  if(g)genre=g;fige.k=-1;
+  const my=++run,cv=$('cv'),c=cv.getContext('2d'),W=720,H=1280;let P=photos();const jour=genre==='bv'?'':$('m-jour').value;if(jour)P=P.filter(o=>iso(new Date(o.t))===jour);if(!P.length&&genre!=='bv')return;
+  if(jour&&P.length>14)P=Array.from({length:14},(_,i)=>P[Math.floor(i*P.length/14)]);
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  if(P.length>80)P=Array.from({length:80},(_,i)=>P[Math.floor(i*P.length/80)]);
+  const F="Rubik,system-ui,sans-serif",im={},mini=[];let fail=0;
+  const load=i=>{if(P[i]&&!(i in im)){im[i]=null;return pic(P[i]).then(m=>{im[i]=m;const n=document.createElement('canvas');n.width=90;n.height=160;cover(n.getContext('2d'),m,0,0,90,160);mini[i]=n}).catch(()=>{fail++})}};
+  const S=scene(c,P,im,mini,load),end=S.end;
+  $('f-part').hidden=true;$('f-msg').textContent='Chargement…';$('f-rec').disabled=true;if(!$('film').open)$('film').showModal();
+  let air=null,son=null,vol=null,ta=null;await Promise.all([load(0),load(1),load(2),load(3),S.pret,ac&&musique().then(b=>air=b).catch(()=>{$('mmsg').textContent='La musique n\'a pas pu être préparée.'})]);if(my!==run)return;
+  if(air){son=ac.createBufferSource();son.buffer=air;son.loop=true;vol=ac.createGain();son.connect(vol);vol.connect(ac.destination)}
+  const silence=()=>{try{son?.stop()}catch{}son=null};
+  let chunks=[],mr=null;
+  if(record){try{const t=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),st=cv.captureStream(30);if(vol){ta=ac.createMediaStreamDestination();vol.connect(ta);ta.stream.getAudioTracks().forEach(a=>st.addTrack(a))}mr=rec=new MediaRecorder(st,{mimeType:t,videoBitsPerSecond:5e6});mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);mr.onstop=async()=>{if(my!==run)return;const b=new Blob(chunks,{type:t.split(';')[0]});$('f-rec').disabled=false;try{await dl.save({filename:(genre==='bv'?'bienvenue.':$('m-jour').value?'reel-'+$('m-jour').value+'.':'montage-voyage.')+(t.includes('mp4')?'mp4':'webm'),data:b});$('f-msg').textContent=SOLO?'Vidéo enregistrée dans vos téléchargements.':'Vidéo enregistrée. Copiez le texte dans Album, puis publiez-la depuis votre réseau.'}catch(e){$('f-msg').textContent=e?.code==='host_unavailable'?'L\'application Claude ne peut pas enregistrer de fichier ici. Ouvrez ce voyage dans Chrome, puis recommencez.':'La vidéo n\'a pas été enregistrée. Relancez pour réessayer.'}}}catch{$('f-msg').textContent='Ce téléphone ne permet pas de créer le fichier vidéo. La lecture reste possible.';return}}
+  S.draw(0);
+  $('f-msg').textContent=record?'Création de la vidéo : gardez cet écran ouvert.':'';if(mr)mr.start(1000);else{$('f-rec').disabled=false;$('f-rec').hidden=!dl||!window.MediaRecorder||!cv.captureStream}
+  if(son){const n=ac.currentTime;vol.gain.setValueAtTime(0,n);vol.gain.linearRampToValueAtTime(.9,n+.8);vol.gain.setValueAtTime(.9,n+Math.max(1,end-2.5));vol.gain.linearRampToValueAtTime(0,n+end);son.start()}
+  const live=son&&ac.state==='running',a0=live?ac.currentTime:0,t0=performance.now();
+  const step=()=>{if(my!==run||!$('film').open){silence();if(mr&&mr.state!=='inactive')mr.stop();Object.values(im).forEach(m=>{if(m){m.pause?.();URL.revokeObjectURL(m.u)}});return}
+    const t=live?ac.currentTime-a0:(performance.now()-t0)/1000;S.draw(Math.min(t,end-.001));
+    if(record)$('f-msg').textContent='Création de la vidéo : '+Math.min(100,Math.round(t/end*100))+' %. Gardez cet écran ouvert.';
+    if(t<end)requestAnimationFrame(step);else{silence();if(mr)mr.stop();else $('f-msg').textContent=fail?fail+' photo(s) non chargée(s).':''}};
+  step()}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const opt=l=>l.map(c=>`<option>${c}</option>`).join('');
+let last,tt;
+function start(s){
+  s=s||{};
+  $('nav').innerHTML=TABS.map(([i,n,p])=>`<button id="n-${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}</button>`).join('');
+  TABS.forEach(([i])=>$('n-'+i).onclick=()=>go(i));
+  $('subn').innerHTML=SUB.map(([i,n])=>`<button id="s-${i}">${n}</button>`).join('');SUB.forEach(([i])=>$('s-'+i).onclick=()=>go(i));
+  $('h-photo').onclick=$('a-photo').onclick=()=>$('cam').click();$('a-gal').onclick=()=>$('pick').click();$('h-lieu').onclick=()=>go('autour');
+  $('cam').onchange=$('pick').onchange=e=>{const f=[...e.target.files],l=e.target.id==='cam';e.target.value='';add(f,l)};
+  document.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f)openP(f.dataset.f);if(e.target.closest('[data-cam]'))$('cam').click();const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});
+  $('dlg').onclose=()=>{$('d-vid').pause();$('d-vid').removeAttribute('src')};
+  $('film').onclose=()=>run++;
+  $('d-lieu').onchange=e=>{const v=e.target.value.trim();if(queue[cur]){queue[cur].meta.lieu=v;idbDo('put',{blob:queue[cur].blob,meta:queue[cur].meta},cur).catch(()=>{});draw()}else if(items[cur])save(cur,{...items[cur],lieu:v})};
+  $('d-an').onclick=()=>{const o=photos().find(r=>r.id===cur);$('dlg').close();if(o)ask(o.lieu,o.lat!=null?o:null)};
+  $('d-del').onclick=async()=>{if(!arm){arm=1;$('d-del').textContent='Confirmer : supprimer pour tout le monde';return}const id=cur,o=items[id];$('dlg').close();if(queue[id]){delete queue[id];await idbDo('delete',id).catch(()=>{})}if(o){save(id,null);assets?.delete(o.asset).catch(()=>{})}draw()};
+  $('chips').onclick=e=>{const b=e.target.closest('[data-l]');if(b){$('l-nom').value=lieux()[b.dataset.l].n;setHere($('l-nom').value)}};
+  $('l-nom').value=here;$('l-nom').onchange=e=>setHere(e.target.value.trim());
+  $('fa').onsubmit=e=>{e.preventDefault();const v=$('l-nom').value.trim();if(v)ask(v)};
+  if(SOLO&&navigator.geolocation){$('l-gps').hidden=false;$('l-gps').onclick=async()=>{$('lmsg').textContent='Recherche de votre position…';try{const p=await position(15000),n=near(p.lat,p.lon);if(n)setHere(n);await ask(n,p)}catch{$('lmsg').textContent='Position indisponible. Autorisez la localisation, ou écrivez le lieu.'}}}
+  Object.keys(RS).forEach(k=>$('r-'+k).addEventListener('change',e=>save('reseaux',{...reso(),k:'r',[k]:e.target.value.trim()})));
+  Object.keys(BV).forEach(k=>$('b-'+k).addEventListener('change',e=>save('reseaux',{...reso(),k:'r',['b_'+k]:e.target.value.trim()})));
+  $('r-copy').onclick=async()=>{const e=$('r-txt');try{await navigator.clipboard.writeText(e.value);$('rmsg').textContent='Texte copié.'}catch{e.focus();e.select();$('rmsg').textContent='Copie refusée : le texte est sélectionné, copiez-le à la main.'}};
+  $('r-ia').onclick=async()=>{if(SOLO){versClaude('Écris en français le texte court et accrocheur d\'une vidéo de voyage pour TikTok et Instagram, avec 6 hashtags. Destination : '+[trip().dest,trip().pays].filter(Boolean).join(', ')+'.');$('rmsg').textContent='Collez ensuite la réponse de Claude ici.';return}if(!sample){$('rmsg').textContent='Claude n\'est pas joignable ici.';return}const V=act,b=$('r-ia');b.disabled=true;$('rmsg').textContent='Claude écrit…';try{const L=[...new Set(photos().map(o=>o.lieu).filter(Boolean))].slice(0,15),q=await sample('Écris en français le texte court et accrocheur d\'une vidéo de voyage pour TikTok et Instagram. Première phrase très courte qui donne envie, puis une phrase, puis 6 hashtags. Pas de markdown, pas d\'invention sur ce qui a été vécu. Données : '+JSON.stringify({destination:trip().dest,pays:trip().pays,lieux:L}));if(V===act)$('r-txt').value=q.text;$('rmsg').textContent=''}catch{$('rmsg').textContent='Claude n\'a pas pu répondre. Réessayez.'}b.disabled=false};
+  $('m-mus').onchange=()=>{$('mmsg').textContent='';if($('m-mus').value==='perso')$('m-file').click()};
+  $('m-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('mmsg').textContent='Lecture du morceau…';try{ac??=new (window.AudioContext||window.webkitAudioContext)();perso=await ac.decodeAudioData(await f.arrayBuffer());$('mmsg').textContent='Morceau choisi : '+f.name}catch{perso=null;$('m-mus').value='auto';$('mmsg').textContent='Ce fichier audio n\'est pas lisible. Musique automatique remise.'}};
+  $('m-file').addEventListener('cancel',()=>{if(!perso)$('m-mus').value='auto'});
+  $('m-go').onclick=()=>film(false,'album');$('b-go').onclick=$('h-bv').onclick=()=>film(false,'bv');$('f-play').onclick=()=>film(false);$('f-rec').onclick=()=>film(true);
+  $('join').onclick=()=>save('m-'+me,{k:'m',uid:me});
+  idbDo('all').then(r=>{for(const i in r||{})queue[i]={...r[i],src:URL.createObjectURL(r[i].blob)};draw();send()}).catch(()=>{});
+  const U=n=>Promise.resolve().then(()=>window.claude?.use?.(n)).catch(()=>null).then(v=>v||null);
+  U('assets').then(v=>{assets=v;send()});U('sample').then(v=>sample=v);if(!SOLO)U('downloads').then(v=>dl=v);
+  U('user').then(async v=>{user=v;if(v){me=await v.id().catch(()=>'')||'';draw()}});
+  $('v-cat').innerHTML=opt(CATS);$('d-cat').innerHTML=opt(DC);
+  $('top-go').onclick=prepare;$('ideas').onclick=$('top').onclick=e=>{const b=e.target.closest('[data-i]');if(b){go('prog');$('g-nom').value=arr(info().idees)[b.dataset.i].n;$('fp').scrollIntoView({block:'start'})}};
+  TF.forEach(k=>$('t-'+k).addEventListener('change',e=>{
+    let v=e.target.value.trim();if(!act)return;if(['dep','ret','dest'].includes(k)&&!v){e.target.value=trip()[k];return}
+    if(k==='dev')v=e.target.value=v.toUpperCase();
+    const n={...trip(),k:'t',[k]:v};if(k==='dest'||k==='pays'){delete n.lat;delete n.lon}if(n.ret<n.dep)n[k==='dep'?'ret':'dep']=v;
+    save(act,n);if(k==='taux'||k==='dev')conv()}));
+  G.init();$('g-plus').onclick=()=>G.zoom(1.3);$('g-moins').onclick=()=>G.zoom(1/1.3);
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'),o=e.target.closest('[data-open]');
+    if(o){neu=false;setT(o.dataset.open);go('accueil')}
+    if(b){const id=b.dataset.go,q=items[id];if(!q)return;if(tab!=='globe'){go('globe');draw()}G.vers(q.k==='g'?bon(q.lat,q.lon):lieuT({...q,id}));if(b.closest('#lg'))scrollTo({top:0,behavior:'smooth'})}});
+  $('fg').onsubmit=async e=>{e.preventDefault();const v=$('o-nom').value.trim();if(!v)return;if(SOLO){$('omsg').textContent='Recherche de l\'endroit…';try{const [a,b]=v.split(',').map(q=>q.trim()),l=await place(a,b);if(!l)$('omsg').textContent='Lieu introuvable. Écrivez par exemple : Rome, Italie.';else{const p={lat:l.latitude,lon:l.longitude};save('g-'+uid(),{k:'g',nom:l.name,pays:l.country||'',...p});$('o-nom').value='';$('omsg').textContent='';G.vers(p);scrollTo({top:0,behavior:'smooth'})}}catch{$('omsg').textContent='Pas de connexion. Réessayez avec du réseau.'}return}if(!sample){$('omsg').textContent='Claude n\'est pas joignable ici. Ouvrez l\'application depuis Claude, connecté à votre compte.';return}
+    $('o-go').disabled=true;$('omsg').textContent='Recherche de l\'endroit…';try{const j=await sample.json('Donne la position de ce lieu : '+JSON.stringify(v)+'. Réponds uniquement en JSON : {"nom":"nom court en français","pays":"pays en français","lat":latitude décimale,"lon":longitude décimale}. Si le lieu n\'existe pas ou est ambigu au point de ne pas pouvoir choisir, réponds {"nom":""}.'),p=bon(j?.lat,j?.lon);
+      if(!j?.nom||!p)$('omsg').textContent='Lieu introuvable. Précisez la ville et le pays.';else{save('g-'+uid(),{k:'g',nom:String(j.nom),pays:String(j.pays||''),...p});$('o-nom').value='';$('omsg').textContent='';G.vers(p);scrollTo({top:0,behavior:'smooth'})}}
+    catch{$('omsg').textContent='Claude n\'a pas pu répondre. Réessayez.'}$('o-go').disabled=false};
+  $('gz').hidden=true;
+  $('vs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){neu=false;setT(b.dataset.t)}else if(e.target.id==='v-new'){neu=true;draw();$('n-dest').focus()}};
+  $('n-non').onclick=()=>{neu=false;draw()};
+  $('fn').onsubmit=e=>{e.preventDefault();const g=i=>$('n-'+i).value.trim();let dep=g('dep'),ret=g('ret');if(!g('dest'))return;if(ret<dep)[dep,ret]=[ret,dep];const id='t-'+uid();neu=false;save(id,{k:'t',dest:g('dest'),pays:g('pays'),dep,ret,decor:g('decor')});setT(id);prepare();['dest','pays','dep','ret'].forEach(i=>$('n-'+i).value='');scrollTo(0,0)};
+  $('i-go').onclick=prepare;
+  $('i-prendre').onclick=()=>{irr();$('idlg').showModal()};$('i-b1').onclick=()=>$('ic1').click();$('i-b2').onclick=()=>$('ic2').click();$('i-re').onclick=irr;$('idlg').onclose=()=>clearInterval(itm);
+  [1,2].forEach(n=>$('ic'+n).onchange=e=>{const f=e.target.files[0];e.target.value='';ipose(n-1,f)});
+  $('i-ok').onclick=()=>$('i-cv').toBlob(b=>{$('idlg').close();if(b)add([new File([b],'instant.jpg',{type:'image/jpeg'})],true,{inst:1})},'image/jpeg',.88);
+  $('m-jour').onchange=()=>$('m-titre').value=titreJour($('m-jour').value);
+  $('h-reel').onclick=()=>{const J=jours(),n=iso(new Date());$('m-jour').value=J.includes(n)?n:J[J.length-1];$('m-jour').onchange();$('m-style').value='dyn';film(false,'album')};
+  $('j-jour').onchange=()=>{jcle=act+'?';draw()};
+  $('j-txt').addEventListener('change',e=>{const j=$('j-jour').value,id=idJ(j),v=e.target.value.trim();jcle=act+'|'+j+'|'+v;save(id,{...items[id],k:'j',v:act,jour:j,txt:v,...(me?{by:me}:{})})});
+  $('j-go').onclick=recit;
+  $('o-copy').onclick=async()=>{const x=trip().dest.toUpperCase()+'\n\n'+carnet().map(r=>r[0].toUpperCase()+'\n'+r[1].join('\n')).join('\n\n');try{await navigator.clipboard.writeText(x);$('ofmsg').textContent='Copié. Collez-le dans vos notes ou un message à vous-même.'}catch{$('ofmsg').textContent='Copie refusée par le téléphone.'}};
+  $('o-save').onclick=async()=>{if(!dl){$('ofmsg').textContent='Enregistrement indisponible ici. Utilisez « Copier le texte ».';return}
+    const n=trip().dest,h='<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Carnet '+esc(n)+'</title><style>body{background:#040a18;color:#fff;font:17px/1.5 system-ui,sans-serif;margin:0 auto;max-width:640px;padding:20px}h2{color:#ffd21f;margin:28px 0 6px}li{padding:8px 0;border-bottom:1px solid #213a68;list-style:none;overflow-wrap:anywhere}ul{padding:0;margin:0}</style><h1>'+esc(n)+'</h1>'+carnet().map(r=>'<h2>'+esc(r[0])+'</h2><ul>'+r[1].map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>').join('')+'<p>Carnet enregistré le '+esc(quand(Date.now()))+'.</p></html>';
+    try{await dl.save({filename:'carnet-'+(n.normalize('NFD').replace(/[^a-zA-Z0-9]+/g,'-').toLowerCase()||'voyage')+'.html',data:new Blob([h],{type:'text/html'})});$('ofmsg').textContent='Carnet enregistré. Ouvrez-le une fois avant de partir pour vérifier.'}catch(e){$('ofmsg').textContent=e?.code==='declined'?'Enregistrement annulé.':'Le téléphone a refusé le fichier. Utilisez « Copier le texte », ou ouvrez l\'application dans Chrome.'}};
+  let sure='';$('t-del').onclick=()=>{const V=act;if(sure!==V){sure=V;$('t-del').textContent='Confirmer : supprimer '+trip().dest+' et ses '+photos().length+' photo(s) pour tout le monde';setTimeout(()=>{sure='';$('t-del').textContent='Supprimer ce voyage'},6000);return}
+    sure='';$('t-del').textContent='Supprimer ce voyage';const L=Object.entries(items).filter(([i,o])=>i!==V&&!['t','m','g','r'].includes(o.k)&&mine(o));
+    Object.keys(queue).forEach(i=>{if(mine(queue[i].meta)){delete queue[i];idbDo('delete',i).catch(()=>{})}});
+    L.forEach(([i,o])=>{if(o.k==='f')assets?.delete(o.asset).catch(()=>{});save(i,null)});save(V,null);setT(act);scrollTo(0,0)};
+  $('fv').onsubmit=e=>{e.preventDefault();const nom=$('v-nom').value.trim();if(!nom)return;save(uid(),{k:'v',v:act,nom,cat:$('v-cat').value,o:Date.now()});$('v-nom').value=''};
+  $('fp').onsubmit=e=>{e.preventDefault();const nom=$('g-nom').value.trim();if(!nom)return;save(uid(),{k:'p',v:act,nom,jour:$('g-jour').value,heure:$('g-heure').value});$('g-nom').value=$('g-heure').value=''};
+  $('fd').onsubmit=e=>{e.preventDefault();const nom=$('d-nom').value.trim(),mt=num($('d-mt').value),dev=$('d-dev').value;const er=!(mt>0)?'Entrez un montant supérieur à zéro.':dev!=='EUR'&&!taux()?'Indiquez d\'abord le taux de change, plus bas.':'';$('derr').textContent=er;if(!nom||er)return;save(uid(),{k:'d',v:act,nom,mt,dev,cat:$('d-cat').value,eur:Math.round((dev==='EUR'?mt:mt/taux())*100)/100,date:iso(new Date()),o:Date.now()});$('d-nom').value=$('d-mt').value=''};
+  $('lv').onchange=e=>{const id=e.target.dataset.k;if(id)save(id,{k:'v',v:act,...items[id],done:e.target.checked})};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const id=b.dataset.x;last=[id,items[id]||{k:'v',v:act}];save(id,isB(id)?{...last[1],off:true}:null);$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)});
+  $('undo').onclick=()=>{if(last)save(last[0],{...last[1]});last=null;$('toast').hidden=true};
+  $('c-eur').oninput=()=>conv();$('c-egp').oninput=()=>conv('egp');
+  solo();draw();
+  for(const i in s.v||{})if($(i))$(i).value=s.v[i];
+  if($('m-mus').value==='perso')$('m-mus').value='auto';conv();go(PAGES.includes(s.tab)?s.tab:'accueil');
+  setInterval(draw,30000);
+  connect();
+}
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({tab,v:Object.fromEntries(['v-nom','v-cat','g-nom','g-jour','g-heure','d-nom','d-mt','d-dev','d-cat','c-eur','o-nom','n-dest','n-pays','n-dep','n-ret','n-decor','m-titre','m-dur','j-jour','j-txt','m-style','m-mus','r-txt','l-nom'].map(i=>[i,$(i).value]))}));
+H?.ready?H.ready(start):start(H?.data);
+}
+</script>
+</body>
+</html>
