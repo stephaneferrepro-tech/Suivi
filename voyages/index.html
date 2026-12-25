@@ -534,12 +534,16 @@ const G=(()=>{
   function init(){moteur=Terre(cv)}
   const geo=()=>{const a=(big?Math.min(W,H)*.46:Math.min(W*.62,H*.56))*zo;return{a,x:W/2,y:big?H*.52:H*.66}};
   const proj=(p,g)=>{const f=p.lat*R,d=(p.lon-lo)*R,b=la*R,z=Math.sin(f)*Math.sin(b)+Math.cos(f)*Math.cos(d)*Math.cos(b);return[g.x+Math.cos(f)*Math.sin(d)*g.a,g.y-(Math.sin(f)*Math.cos(b)-Math.cos(f)*Math.cos(d)*Math.sin(b))*g.a,z]};
+  let c2=null;const secours=g=>{ // sans accélération graphique : globe simple avec méridiens
+    c2??=cv.getContext('2d');if(!c2)return;const c=c2;c.setTransform(D,0,0,D,0,0);c.fillStyle='#02060f';c.fillRect(0,0,W,H);const q=c.createRadialGradient(g.x-g.a*.4,g.y-g.a*.4,g.a*.1,g.x,g.y,g.a);q.addColorStop(0,'#3f9bff');q.addColorStop(.55,'#1256c9');q.addColorStop(1,'#061a45');c.shadowColor='#2f8bff';c.shadowBlur=30;c.fillStyle=q;c.beginPath();c.arc(g.x,g.y,g.a,0,7);c.fill();c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1;
+    const trait=l=>{c.beginPath();let on=false;l.forEach(p=>{const[x,y,z]=proj(p,g);if(z<0){on=false;return}on?c.lineTo(x,y):c.moveTo(x,y);on=true});c.stroke()};
+    for(let m=0;m<360;m+=30)trait(Array.from({length:37},(_,i)=>({lat:-90+i*5,lon:m})));for(let m=-60;m<=60;m+=30)trait(Array.from({length:73},(_,i)=>({lat:m,lon:i*5})))};
   function pas(t){requestAnimationFrame(pas);if($('hero').hidden||document.hidden)return;const dt=Math.min(.05,(t-last)/1000);last=t;
     const w=cv.clientWidth,h=cv.clientHeight;D=Math.min(devicePixelRatio||1,1.5);if(w!==W||h!==H||cv.width!==Math.round(w*D)){W=w;H=h;cv.width=Math.round(w*D);cv.height=Math.round(h*D)}
     if(cible){const dl=((cible.lon-lo+540)%360)-180,q=still?1:1-Math.exp(-dt*2.6);lo+=dl*q;la+=(cible.lat-la)*q;if(Math.abs(dl)+Math.abs(cible.lat-la)<.05&&big)cible=null}
     else if(!drag&&big&&!still&&t-touch>4000)lo+=dt*4;
     lo=((lo+540)%360)-180;const g=geo();
-    moteur?.dessine(cv.width,cv.height,g.x*D,g.y*D,g.a*D,la,lo,D);
+    if(moteur)moteur.dessine(cv.width,cv.height,g.x*D,g.y*D,g.a*D,la,lo,D);else secours(g);
     pts.forEach(p=>{const[x,y,z]=proj(p,g),e=p.el;if(!e)return;e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;const v=z>.08;if(p.v!==v){p.v=v;e.style.visibility=v?'visible':'hidden'}})}
   const P=new Map();
   cv.addEventListener('pointerdown',e=>{if(!big&&e.pointerType!=='mouse')return;P.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);drag=true;cible=null});
