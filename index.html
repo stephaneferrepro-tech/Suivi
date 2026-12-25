@@ -25,9 +25,33 @@ button:disabled{opacity:.5}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;color:var(--mute);font-size:.8rem;padding:10px 2px}
 nav button[aria-current=page]{background:var(--soft);color:var(--acc);font-weight:700}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tiles button{background:var(--card);border-radius:16px;padding:16px 10px;text-align:left;font-weight:600}
+.tiles span{display:block;font-size:1.6rem}
+.f label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
+.f input,.f select,.f textarea{display:block;width:100%;min-width:0;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item img{max-width:100%;border-radius:10px;margin-top:8px}
+#report table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:10px}
+#report td,#report th{border-bottom:1px solid var(--line);padding:5px 3px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+:root[data-theme]{--acc:var(--t);--soft:color-mix(in srgb,var(--t) 13%,#fff);--bg:color-mix(in srgb,var(--t) 6%,#fff);--line:color-mix(in srgb,var(--t) 18%,#fff)}
+@media screen and (prefers-color-scheme:dark){:root[data-theme]{--acc:color-mix(in srgb,var(--t) 50%,#fff);--soft:color-mix(in srgb,var(--t) 30%,#121d31);--bg:color-mix(in srgb,var(--t) 7%,#0c111b);--line:color-mix(in srgb,var(--t) 25%,#243040)}}
+.sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid var(--card)}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal span{font-size:.75rem;color:var(--mute)}
+.cal button{padding:0;height:44px;border-radius:10px;background:none;border:1px solid transparent;position:relative}
+.cal button.inj{background:var(--soft);color:var(--acc);font-weight:700}
+.cal button.today{border-color:var(--ink)}
+.cal button[aria-pressed=true]{border:2px solid var(--acc)}
+.cal button.rdv::after{content:"";position:absolute;left:50%;bottom:4px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--acc)}
+.calHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+@media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#bbb}
+nav,h1,#status,.noprint,[data-tab]:not(:has(#reportCard)){display:none!important}
+main{padding:0!important;max-width:none}#reportCard{border:0;padding:0}}
 </style>
 </head>
 <body>
@@ -60,14 +84,14 @@ nav button[aria-current=page]{background:var(--soft);color:var(--acc);font-weigh
 #tailleRow{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--mute)}
 #tailleRow input{width:80px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 </style>
-<section class="card" data-tab="courbes"><h2>Composition du corps</h2>
+<section class="card" data-tab="suivi"><h2>Composition du corps</h2>
 <div id="body"></div>
 <div id="tailleRow"><label for="taille">Ta taille (cm)</label><input id="taille" inputmode="numeric"><button type="button" id="okTaille" disabled>OK</button></div>
 <div class="meta" id="tailleMsg" role="alert"></div>
 </section>
 
 <style>#chart svg{width:100%;height:auto;display:block}#chart text{fill:var(--mute);font-size:11px}</style>
-<section class="card" data-tab="courbes"><h2>Courbe de poids</h2><div id="chart"></div></section>
+<section class="card" data-tab="suivi"><h2>Courbe de poids</h2><div id="chart"></div></section>
 
 <style>
 form label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
@@ -83,6 +107,48 @@ form input,form textarea{display:block;width:100%;margin-top:4px;padding:10px;bo
 #msg{color:var(--bad);margin:8px 0 0;font-size:.9rem}
 </style>
 <button class="main" id="add" data-tab="accueil" disabled>+ Ajouter une injection</button>
+<div data-tab="accueil">
+<section class="card" style="margin-top:14px"><h2>Prochain rendez-vous</h2><div id="nextRdv"></div></section>
+<div class="tiles">
+<button type="button" data-go="rdv"><span>📅</span>Mes rendez-vous</button>
+<button type="button" data-go="medecin" data-anchor="ordoCard"><span>💊</span>Mes ordonnances</button>
+<button type="button" data-go="medecin"><span>🩺</span>Pour mon médecin</button>
+<button type="button" data-go="suivi"><span>📈</span>Mon évolution</button>
+</div>
+<section class="card" style="margin-top:14px"><h2>Couleur de l'application</h2><div class="sw" id="sw"></div></section></div>
+
+<div data-tab="rdv">
+<section class="card"><div class="calHead"><button type="button" id="prev" aria-label="Mois précédent">‹</button><h2 id="month" style="margin:0;text-transform:capitalize"></h2><button type="button" id="next2" aria-label="Mois suivant">›</button></div>
+<div class="cal" id="cal"></div>
+<p class="meta">Point : rendez-vous. Fond coloré : injection enregistrée. Touche un jour pour voir ou ajouter.</p>
+<div id="dayInfo"></div></section>
+<section class="card f"><h2>Nouveau rendez-vous</h2>
+<label>Avec<select id="rtype"><option>Diététicien</option><option>Psychologue</option><option>Médecin généraliste</option><option>Gastro / chirurgien bariatrique</option><option>Autre</option></select></label>
+<div class="two"><label>Date<input type="date" id="rdate"></label><label>Heure<input type="time" id="rtime"></label></div>
+<label>Praticien ou lieu<input id="rlieu"></label>
+<label>Questions à poser / notes<textarea id="rnote" rows="3"></textarea></label>
+<button type="button" class="main" id="rsave">Enregistrer le rendez-vous</button>
+<p class="meta" id="rmsg" role="status"></p></section>
+<section class="card"><h2>Mes rendez-vous</h2><div id="rlist"></div></section>
+</div>
+
+<div data-tab="medecin">
+<section class="card" id="reportCard"><h2>Rapport pour mon médecin</h2>
+<div id="report"></div>
+<div class="f noprint" style="margin-top:12px"><label>Message ou questions à transmettre<textarea id="qmed" rows="3"></textarea></label></div>
+<div class="row noprint"><button type="button" id="share">Partager</button><button type="button" id="print">PDF / Imprimer</button></div>
+<p class="meta noprint" id="smsg" role="status"></p></section>
+</div>
+
+<div data-tab="medecin">
+<section class="card f" id="ordoCard"><h2>Mes ordonnances</h2>
+<label>Titre<input id="otitle" placeholder="Ex. : ordonnance de décembre"></label>
+<label>Date de l'ordonnance<input type="date" id="odate"></label>
+<label>Photo ou PDF<input type="file" id="ofile" accept="image/*,application/pdf"></label>
+<button type="button" class="main" id="osave">Enregistrer l'ordonnance</button>
+<p class="meta" id="omsg" role="status"></p>
+<div id="olist"></div></section>
+</div>
 <section class="card" id="formCard" hidden>
 <h2 id="formTitle">Nouvelle injection</h2>
 <form id="form" novalidate>
@@ -115,17 +181,17 @@ form input,form textarea{display:block;width:100%;margin-top:4px;padding:10px;bo
 .gauge i{width:22px;height:8px;border-radius:4px;background:var(--line)}.gauge i.on{background:var(--acc)}.gauge span{margin-left:6px}
 .note{background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
-<section class="card" data-tab="historique"><h2>Historique</h2><div class="meta">Touche une ligne pour la modifier.</div><div id="list"></div></section>
-<section class="card" data-tab="historique"><h2>Sauvegarde</h2>
+<section class="card" data-tab="suivi"><h2>Historique</h2><div class="meta">Touche une ligne pour la modifier.</div><div id="list"></div></section>
+<section class="card" data-tab="suivi"><h2>Sauvegarde</h2>
 <p class="meta">Tes données restent sur ce téléphone. Sauvegarde-les de temps en temps.</p>
 <div class="row"><button type="button" id="exp">Sauvegarder</button><button type="button" id="imp">Importer</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <p class="meta" id="io" role="status"></p></section>
 </main>
-<nav><button data-go="accueil">Accueil</button><button data-go="saisie">Saisir</button><button data-go="courbes">Courbes</button><button data-go="historique">Historique</button></nav>
+<nav><button data-go="accueil">Accueil</button><button data-go="saisie">Saisir</button><button data-go="suivi">Suivi</button><button data-go="rdv">RDV</button><button data-go="medecin">Médecin</button></nav>
 <script>
 const $=id=>document.getElementById(id);
-let taille=null,col=null,rows=[],editing=null,appetit=null,open=false,armed=false;
+let ready=false,taille=null,col=null,rows=[],editing=null,appetit=null,open=false,armed=false;
 const num=s=>{const t=String(s).trim().replace(',','.');return t===''?null:Number(t)};
 const fr=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:1});
 const day=d=>d.slice(8,10)+'/'+d.slice(5,7);
@@ -134,6 +200,7 @@ const sign=n=>(n>0?'+':'')+fr(Math.round(n*10)/10);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
 function render(){
+  queueMicrotask(()=>{if(typeof rdvs==='function'&&ready){rdvs();report()}});
   const w=rows.filter(r=>typeof r.poids==='number'),last=w[w.length-1],first=w[0];
   $('now').textContent=last?fr(last.poids):'–';
   $('start').textContent=first?fr(first.poids)+' kg':'–';
@@ -235,7 +302,7 @@ function tabs(){
   document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==tab);
   $('formCard').hidden=tab!=='saisie';
   document.querySelectorAll('[data-go]').forEach(e=>e.toggleAttribute('aria-current',false));
-  document.querySelector(`[data-go="${tab}"]`).setAttribute('aria-current','page');
+  document.querySelector(`nav [data-go="${tab}"]`).setAttribute('aria-current','page');
   scrollTo(0,0);
 }
 function panel(){
@@ -287,7 +354,9 @@ col={doc:id=>({
 })};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   const t=b.dataset.go;
-  if(t==='saisie'){if(!open)show(null);else{tab=t;tabs()}}else{tab=t;tabs()}
+  if(t==='saisie'&&!open){show(null);return}
+  tab=t;if(t==='medecin')report();if(t==='accueil'||t==='rdv')rdvs();tabs();
+  if(b.dataset.anchor)$(b.dataset.anchor).scrollIntoView();
 });
 const NUMS=['dose','poids','gras','muscle','appetit'],TXT=['effets','sport','commentaire'];
 function clean(data){
@@ -302,21 +371,181 @@ function clean(data){
   if(typeof data.taille==='number')out.profil={taille:data.taille};
   return out;
 }
-$('exp').onclick=()=>{
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({taille,saisies:rows},null,2)],{type:'application/json'}));
-  a.download='sauvegarde-suivi-'+iso(new Date())+'.json';a.click();
-  $('io').textContent='Fichier de sauvegarde créé dans tes téléchargements.';
+$('exp').onclick=async()=>{
+  try{
+    const data={taille,saisies:rows,rdv,message:$('qmed').value,ordonnances:await odb('readonly',o=>o.getAll())};
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+    a.download='sauvegarde-suivi-'+iso(new Date())+'.json';a.click();
+    $('io').textContent='Sauvegarde créée dans tes téléchargements. Elle contient tes données de santé.';
+  }catch(e){$('io').textContent='Sauvegarde impossible, réessaie.'}
 };
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
   try{
     const add=clean(JSON.parse(await $('file').files[0].text()));
+    const data=JSON.parse(await $('file').files[0].text());
     commit({...store,...add});
+    const str=v=>typeof v==='string'?v:'';
+    if(Array.isArray(data.rdv)){
+      const map=new Map(rdv.map(x=>[x.id,x]));
+      data.rdv.forEach(x=>map.set(str(x.id),{id:str(x.id),type:str(x.type),date:str(x.date),time:str(x.time),lieu:str(x.lieu),note:str(x.note)}));
+      saveRdv([...map.values()]);
+    }
+    if(typeof data.message==='string'&&data.message){$('qmed').value=data.message;localStorage.setItem(QK,data.message)}
+    if(Array.isArray(data.ordonnances)){
+      for(const o of data.ordonnances)if(/^data:(image\/|application\/pdf)/.test(o.data))await odb('readwrite',t=>t.put({id:str(o.id),titre:str(o.titre),date:str(o.date),data:o.data}));
+      await ordos();
+    }
     $('io').textContent='Importation réussie. Les dates identiques ont été remplacées.';
   }catch(e){$('io').textContent='Ce fichier ne peut pas être importé.'}
   $('file').value='';
 };
+const RK='suivi-rdv-v1',QK='suivi-message-v1';
+let rdv=[];
+try{rdv=JSON.parse(localStorage.getItem(RK))||[]}catch(e){}
+try{$('qmed').value=localStorage.getItem(QK)||''}catch(e){}
+function saveRdv(list){localStorage.setItem(RK,JSON.stringify(list));rdv=list;rdvs()}
+const full=d=>d?d.split('-').reverse().join('/'):'';
+const key=x=>x.date+(x.time||'99');
+function rdvCard(x,del){
+  const d=el('div','item');
+  d.append(el('strong',null,full(x.date)+(x.time?' à '+x.time:'')),el('div',null,x.type));
+  if(x.lieu)d.append(el('div','meta',x.lieu));
+  if(x.note)d.append(el('div','note',x.note));
+  if(del)d.append(remover(()=>saveRdv(rdv.filter(y=>y.id!==x.id))));
+  return d;
+}
+function remover(fn){
+  const b=el('button',null,'Supprimer');b.type='button';b.style.marginTop='8px';
+  b.onclick=()=>{if(b.textContent==='Supprimer')b.textContent='Confirmer la suppression';else fn()};
+  return b;
+}
+function rdvs(){
+  const today=iso(new Date()),sorted=[...rdv].sort((a,b)=>key(a).localeCompare(key(b)));
+  const next=sorted.filter(x=>x.date>=today),past=sorted.filter(x=>x.date<today).reverse();
+  $('nextRdv').textContent='';
+  $('nextRdv').append(next[0]?rdvCard(next[0]):el('div','meta','Aucun rendez-vous prévu.'));
+  const l=$('rlist');l.textContent='';
+  next.forEach(x=>l.append(rdvCard(x,true)));
+  if(past.length){l.append(el('h2',null,'Passés'));past.forEach(x=>l.append(rdvCard(x,true)))}
+  if(!rdv.length)l.append(el('div','meta','Aucun rendez-vous enregistré.'));
+  cal();
+}
+let shown=new Date(new Date().getFullYear(),new Date().getMonth(),1),picked=null;
+function cal(){
+  const y=shown.getFullYear(),m=shown.getMonth(),g=$('cal');g.textContent='';
+  $('month').textContent=shown.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  ['L','M','M','J','V','S','D'].forEach(d=>g.append(el('span',null,d)));
+  for(let i=(shown.getDay()+6)%7;i>0;i--)g.append(el('span'));
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+    const date=iso(new Date(y,m,d)),b=el('button',null,d),has=rdv.some(x=>x.date===date),inj=rows.some(x=>x.date===date);
+    b.type='button';
+    if(has)b.classList.add('rdv');if(inj)b.classList.add('inj');if(date===iso(new Date()))b.classList.add('today');
+    b.setAttribute('aria-pressed',date===picked);
+    b.setAttribute('aria-label',full(date)+(has?', rendez-vous':'')+(inj?', injection':''));
+    b.onclick=()=>{picked=date;$('rdate').value=date;cal()};
+    g.append(b);
+  }
+  const info=$('dayInfo');info.textContent='';
+  if(picked){
+    rdv.filter(x=>x.date===picked).forEach(x=>info.append(rdvCard(x)));
+    const inj=rows.find(x=>x.date===picked);
+    if(inj)info.append(el('div','item',line(inj).join(' · ')));
+    if(!info.firstChild)info.append(el('div','meta','Rien le '+full(picked)+'. La date est reprise dans le formulaire ci-dessous.'));
+  }
+}
+$('prev').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);cal()};
+$('next2').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);cal()};
+const TK='suivi-couleur-v1',COULEURS={Bleu:'#1d5fd1','Turquoise':'#0f766e',Vert:'#2f7d32',Violet:'#6d3fc4',Rose:'#b8326e',Orange:'#b4530a',Gris:'#475569'};
+let couleur='Bleu';
+try{couleur=localStorage.getItem(TK)||'Bleu'}catch(e){}
+function theme(){
+  if(!COULEURS[couleur])couleur='Bleu';
+  const root=document.documentElement;root.dataset.theme=couleur;root.style.setProperty('--t',COULEURS[couleur]);
+  document.querySelector('meta[name=theme-color]').content=COULEURS[couleur];
+  const box=$('sw');box.textContent='';
+  Object.entries(COULEURS).forEach(([n,c])=>{
+    const b=el('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',n===couleur);
+    b.onclick=()=>{couleur=n;try{localStorage.setItem(TK,n)}catch(e){}theme()};box.append(b);
+  });
+}
+theme();
+$('rsave').onclick=()=>{
+  if(!$('rdate').value){$('rmsg').textContent='Indique la date.';return}
+  try{
+    saveRdv([...rdv,{id:'r'+Date.now(),type:$('rtype').value,date:$('rdate').value,time:$('rtime').value,lieu:$('rlieu').value.trim(),note:$('rnote').value.trim()}]);
+    ['rdate','rtime','rlieu','rnote'].forEach(i=>$(i).value='');
+    $('rmsg').textContent='Rendez-vous enregistré.';
+  }catch(e){$('rmsg').textContent='Enregistrement impossible.'}
+};
+function facts(){
+  const w=rows.filter(r=>typeof r.poids==='number'),a=w[0],z=w[w.length-1],out=[];
+  if(z){
+    out.push(['Période',full(a.date)+' au '+full(z.date)],['Poids',fr(a.poids)+' → '+fr(z.poids)+' kg ('+sign(z.poids-a.poids)+' kg)']);
+    if(taille){const i=x=>fr(Math.round(x/(taille/100)**2*10)/10);out.push(['Taille',taille+' cm'],['IMC',i(a.poids)+' → '+i(z.poids)])}
+  }
+  const d=[...rows].reverse().find(r=>typeof r.dose==='number');
+  if(d)out.push(['Dernière dose saisie',fr(d.dose)+' mg le '+full(d.date)]);
+  return out;
+}
+const line=r=>[full(r.date),r.dose!=null?fr(r.dose)+' mg':'',r.poids!=null?fr(r.poids)+' kg':'',r.appetit?'faim '+r.appetit+'/5':'',
+  r.gras!=null?'masse grasse '+r.gras+' %':'',r.muscle!=null?'muscle '+r.muscle+' %':'',r.effets?'effets : '+r.effets:'',r.sport?'sport : '+r.sport:'',r.commentaire?'note : '+r.commentaire:''].filter(Boolean);
+function report(){
+  const box=$('report');box.textContent='';
+  box.append(el('div','meta','Établi le '+full(iso(new Date()))+' à partir de mes saisies.'));
+  facts().forEach(([k,v])=>{const d=el('div');d.append(el('strong',null,k+' : '),v);box.append(d)});
+  const t=el('table'),h=el('tr');['Date','Dose','Poids','Détails'].forEach(x=>h.append(el('th',null,x)));t.append(h);
+  rows.forEach(r=>{const tr=el('tr');tr.append(el('td',null,full(r.date)),el('td',null,r.dose!=null?fr(r.dose)+' mg':''),el('td',null,r.poids!=null?fr(r.poids)+' kg':''),el('td',null,line({...r,dose:null,poids:null}).slice(1).join(' · ')));t.append(tr)});
+  box.append(t);
+  if($('qmed').value.trim()){box.append(el('h2',null,'Mes questions'),el('div','note',$('qmed').value.trim()))}
+}
+$('qmed').oninput=()=>{try{localStorage.setItem(QK,$('qmed').value)}catch(e){}report()};
+$('share').onclick=async()=>{
+  const q=$('qmed').value.trim();
+  const text=['Mon suivi',...facts().map(([k,v])=>k+' : '+v),'',...rows.map(r=>line(r).join(', ')),q?'\nMes questions :\n'+q:''].join('\n').trim();
+  try{
+    if(navigator.share)await navigator.share({title:'Mon suivi',text});
+    else{await navigator.clipboard.writeText(text);$('smsg').textContent='Rapport copié : colle-le dans un message.'}
+  }catch(e){if(e.name!=='AbortError')$('smsg').textContent='Partage impossible : utilise PDF / Imprimer.'}
+};
+$('print').onclick=()=>{report();print()};
+let dbp;
+function odb(mode,fn){
+  dbp??=new Promise((ok,ko)=>{const q=indexedDB.open('suivi-ordonnances',1);q.onupgradeneeded=()=>q.result.createObjectStore('o',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+  return dbp.then(db=>new Promise((ok,ko)=>{const t=db.transaction('o',mode),q=fn(t.objectStore('o'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ko(t.error)}));
+}
+const asURL=b=>new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(b)});
+async function prepare(file){
+  if(file.type==='application/pdf')return asURL(file);
+  const img=await createImageBitmap(file),k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.85);
+}
+async function ordos(){
+  const list=(await odb('readonly',o=>o.getAll())).sort((a,b)=>b.date.localeCompare(a.date)),box=$('olist');box.textContent='';
+  list.forEach(o=>{
+    const d=el('div','item');
+    d.append(el('strong',null,o.titre||'Ordonnance'),el('div','meta',full(o.date)));
+    if(o.data.startsWith('data:image/')){const i=el('img');i.src=o.data;i.alt=o.titre||'Ordonnance';d.append(i)}
+    const a=el('a',null,'Télécharger');a.href=o.data;a.download='ordonnance-'+o.date+(o.data.startsWith('data:image/')?'.jpg':'.pdf');a.style.cssText='display:inline-block;margin:8px 12px 0 0;color:var(--acc)';
+    d.append(a,remover(async()=>{await odb('readwrite',t=>t.delete(o.id));ordos()}));
+    box.append(d);
+  });
+}
+$('osave').onclick=async()=>{
+  const f=$('ofile').files[0];
+  if(!f){$('omsg').textContent='Choisis d\'abord une photo ou un PDF.';return}
+  $('osave').disabled=true;
+  try{
+    const o={id:'o'+Date.now(),titre:$('otitle').value.trim(),date:$('odate').value||iso(new Date()),data:await prepare(f)};
+    await odb('readwrite',t=>t.put(o));
+    $('otitle').value=$('odate').value=$('ofile').value='';
+    $('omsg').textContent='Ordonnance enregistrée sur ce téléphone.';await ordos();
+  }catch(e){$('omsg').textContent='Enregistrement impossible : essaie avec une photo en JPEG ou un PDF.'}
+  $('osave').disabled=false;
+};
+ready=true;rdvs();report();ordos().catch(()=>$('omsg').textContent='Les ordonnances ne peuvent pas être enregistrées ici.');
 $('status').textContent='Enregistré sur ce téléphone.';
 $('add').disabled=false;$('okTaille').disabled=false;
 refresh();tabs();
