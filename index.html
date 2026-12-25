@@ -25,8 +25,8 @@ button:disabled{opacity:.5}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{border:0;background:none;color:var(--mute);font-size:.8rem;padding:10px 2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:var(--mute);font-size:.72rem;padding:10px 0;min-width:0}
 nav button[aria-current=page]{background:var(--soft);color:var(--acc);font-weight:700}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .tiles button{background:var(--card);border-radius:16px;padding:16px 10px;text-align:left;font-weight:600}
@@ -52,11 +52,19 @@ nav button[aria-current=page]{background:var(--soft);color:var(--acc);font-weigh
 @media print{:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#bbb}
 nav,h1,#status,.noprint,[data-tab]:not(:has(#reportCard)){display:none!important}
 main{padding:0!important;max-width:none}#reportCard{border:0;padding:0}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media screen{#welcome{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12vh 24px 32px}}
+#welcome img{width:96px;border-radius:24px}#welcome h2{font-size:1.9rem;margin:20px 0 0}#welcome p{color:var(--mute);margin:4px 0 20px}
+#welcome .card,#welcome .main{width:100%;max-width:420px}#welcome .card b{font-size:1.3rem;display:block;margin-bottom:10px}
+@media print{#welcome,.top{display:none!important}}
+.moments{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.moments button[aria-pressed=true],.take[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.take{margin:8px 8px 0 0}
 </style>
 </head>
 <body>
 <main>
-<h1>Mon suivi hebdo</h1>
+<div class="top"><h1>Mon suivi hebdo</h1><button type="button" data-go="reglages" aria-label="Réglages">⚙️</button></div>
 <p class="sub" id="status">Chargement…</p>
 
 <style>
@@ -86,8 +94,7 @@ main{padding:0!important;max-width:none}#reportCard{border:0;padding:0}}
 </style>
 <section class="card" data-tab="suivi"><h2>Composition du corps</h2>
 <div id="body"></div>
-<div id="tailleRow"><label for="taille">Ta taille (cm)</label><input id="taille" inputmode="numeric"><button type="button" id="okTaille" disabled>OK</button></div>
-<div class="meta" id="tailleMsg" role="alert"></div>
+
 </section>
 
 <style>#chart svg{width:100%;height:auto;display:block}#chart text{fill:var(--mute);font-size:11px}</style>
@@ -115,7 +122,7 @@ form input,form textarea{display:block;width:100%;margin-top:4px;padding:10px;bo
 <button type="button" data-go="medecin"><span>🩺</span>Pour mon médecin</button>
 <button type="button" data-go="suivi"><span>📈</span>Mon évolution</button>
 </div>
-<section class="card" style="margin-top:14px"><h2>Couleur de l'application</h2><div class="sw" id="sw"></div></section></div>
+</div>
 
 <div data-tab="rdv">
 <section class="card"><div class="calHead"><button type="button" id="prev" aria-label="Mois précédent">‹</button><h2 id="month" style="margin:0;text-transform:capitalize"></h2><button type="button" id="next2" aria-label="Mois suivant">›</button></div>
@@ -182,13 +189,43 @@ form input,form textarea{display:block;width:100%;margin-top:4px;padding:10px;bo
 .note{background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <section class="card" data-tab="suivi"><h2>Historique</h2><div class="meta">Touche une ligne pour la modifier.</div><div id="list"></div></section>
-<section class="card" data-tab="suivi"><h2>Sauvegarde</h2>
+
+<div data-tab="meds">
+<section class="card"><h2>Aujourd'hui</h2><div id="mtoday"></div></section>
+<section class="card f"><h2 id="mtitle">Ajouter un médicament</h2>
+<label>Nom<input id="mnom" autocomplete="off"></label>
+<label>Dosage<input id="mdose" placeholder="Ex. : 20 mg"></label>
+<label>Posologie (recopiée de l'ordonnance)<textarea id="mpos" rows="2"></textarea></label>
+<div class="meta">Moment de la prise</div><div class="moments" id="mmom"></div>
+<button type="button" class="main" id="msave">Enregistrer le médicament</button>
+<button type="button" id="mcancel" style="margin-top:8px" hidden>Annuler la modification</button>
+<p class="meta" id="mmsg" role="status"></p></section>
+<section class="card"><h2>Mes médicaments</h2><div id="mlist"></div></section>
+</div>
+
+<div data-tab="reglages">
+<section class="card"><h2>Couleur de l'application</h2><div class="sw" id="sw"></div></section>
+<section class="card f"><h2>Mes informations</h2>
+<label>Mon prénom<input id="prenom" autocomplete="off"></label>
+<label>Ma date de naissance<input type="date" id="naissance"></label>
+<div id="tailleRow"><label for="taille">Ta taille (cm)</label><input id="taille" inputmode="numeric"><button type="button" id="okTaille" disabled>OK</button></div>
+<div class="meta" id="tailleMsg" role="alert"></div>
+</section>
+<section class="card"><h2>Sauvegarde</h2>
 <p class="meta">Tes données restent sur ce téléphone. Sauvegarde-les de temps en temps.</p>
 <div class="row"><button type="button" id="exp">Sauvegarder</button><button type="button" id="imp">Importer</button></div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <p class="meta" id="io" role="status"></p></section>
+</div>
 </main>
-<nav><button data-go="accueil">Accueil</button><button data-go="saisie">Saisir</button><button data-go="suivi">Suivi</button><button data-go="rdv">RDV</button><button data-go="medecin">Médecin</button></nav>
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="hello">
+<img src="icon-192.png" alt="">
+<h2 id="hello">Bonjour</h2>
+<p id="today"></p>
+<div class="card" id="wInfo"></div>
+<button type="button" class="main" id="enter">Entrer</button>
+</div>
+<nav><button data-go="accueil">Accueil</button><button data-go="saisie">Saisir</button><button data-go="suivi">Suivi</button><button data-go="rdv">RDV</button><button data-go="meds">Médocs</button><button data-go="medecin">Médecin</button></nav>
 <script>
 const $=id=>document.getElementById(id);
 let ready=false,taille=null,col=null,rows=[],editing=null,appetit=null,open=false,armed=false;
@@ -237,7 +274,7 @@ function body(w){
   const head=el('div','imc');
   if(taille&&w.length){
     head.append(el('span',null,'IMC'),el('b',null,w.length>1?imc(w[0])+' → '+imc(w[w.length-1]):imc(w[0])));
-  }else head.append(el('span','meta','Indique ta taille ci-dessous pour calculer ton IMC.'));
+  }else head.append(el('span','meta','Indique ta taille dans Réglages (⚙️) pour calculer ton IMC.'));
   box.append(head);
   const m=rows.filter(r=>typeof r.gras==='number'&&typeof r.muscle==='number');
   if(!m.length){box.append(el('p','meta','Ajoute ta masse grasse et ton muscle (balance impédancemètre) dans une saisie pour voir le camembert.'));return}
@@ -302,7 +339,7 @@ function tabs(){
   document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==tab);
   $('formCard').hidden=tab!=='saisie';
   document.querySelectorAll('[data-go]').forEach(e=>e.toggleAttribute('aria-current',false));
-  document.querySelector(`nav [data-go="${tab}"]`).setAttribute('aria-current','page');
+  document.querySelector(`nav [data-go="${tab}"]`)?.setAttribute('aria-current','page');
   scrollTo(0,0);
 }
 function panel(){
@@ -373,7 +410,7 @@ function clean(data){
 }
 $('exp').onclick=async()=>{
   try{
-    const data={taille,saisies:rows,rdv,message:$('qmed').value,ordonnances:await odb('readonly',o=>o.getAll())};
+    const data={taille,prenom:$('prenom').value,naissance:$('naissance').value,meds,saisies:rows,rdv,message:$('qmed').value,ordonnances:await odb('readonly',o=>o.getAll())};
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
     a.download='sauvegarde-suivi-'+iso(new Date())+'.json';a.click();
@@ -393,6 +430,13 @@ $('file').onchange=async()=>{
       saveRdv([...map.values()]);
     }
     if(typeof data.message==='string'&&data.message){$('qmed').value=data.message;localStorage.setItem(QK,data.message)}
+    if(typeof data.prenom==='string'&&data.prenom){$('prenom').value=data.prenom;localStorage.setItem(PK,data.prenom)}
+    if(/^\d{4}-\d{2}-\d{2}$/.test(data.naissance)){$('naissance').value=data.naissance;localStorage.setItem(NK,data.naissance)}
+    if(Array.isArray(data.meds)){
+      const map=new Map(meds.map(x=>[x.id,x]));
+      data.meds.forEach(x=>map.set(str(x.id),{id:str(x.id),nom:str(x.nom),dosage:str(x.dosage),posologie:str(x.posologie),moments:MOMENTS.filter(n=>x.moments?.includes(n))}));
+      saveMeds([...map.values()]);
+    }
     if(Array.isArray(data.ordonnances)){
       for(const o of data.ordonnances)if(/^data:(image\/|application\/pdf)/.test(o.data))await odb('readwrite',t=>t.put({id:str(o.id),titre:str(o.titre),date:str(o.date),data:o.data}));
       await ordos();
@@ -481,6 +525,8 @@ $('rsave').onclick=()=>{
 };
 function facts(){
   const w=rows.filter(r=>typeof r.poids==='number'),a=w[0],z=w[w.length-1],out=[];
+  if($('prenom').value.trim())out.push(['Prénom',$('prenom').value.trim()]);
+  if(age())out.push(['Âge',age()+' ans (né(e) le '+full($('naissance').value)+')']);
   if(z){
     out.push(['Période',full(a.date)+' au '+full(z.date)],['Poids',fr(a.poids)+' → '+fr(z.poids)+' kg ('+sign(z.poids-a.poids)+' kg)']);
     if(taille){const i=x=>fr(Math.round(x/(taille/100)**2*10)/10);out.push(['Taille',taille+' cm'],['IMC',i(a.poids)+' → '+i(z.poids)])}
@@ -498,12 +544,13 @@ function report(){
   const t=el('table'),h=el('tr');['Date','Dose','Poids','Détails'].forEach(x=>h.append(el('th',null,x)));t.append(h);
   rows.forEach(r=>{const tr=el('tr');tr.append(el('td',null,full(r.date)),el('td',null,r.dose!=null?fr(r.dose)+' mg':''),el('td',null,r.poids!=null?fr(r.poids)+' kg':''),el('td',null,line({...r,dose:null,poids:null}).slice(1).join(' · ')));t.append(tr)});
   box.append(t);
+  if(meds.length){box.append(el('h2',null,'Mes médicaments'));meds.forEach(m=>box.append(el('div','item',medLine(m))))}
   if($('qmed').value.trim()){box.append(el('h2',null,'Mes questions'),el('div','note',$('qmed').value.trim()))}
 }
 $('qmed').oninput=()=>{try{localStorage.setItem(QK,$('qmed').value)}catch(e){}report()};
 $('share').onclick=async()=>{
   const q=$('qmed').value.trim();
-  const text=['Mon suivi',...facts().map(([k,v])=>k+' : '+v),'',...rows.map(r=>line(r).join(', ')),q?'\nMes questions :\n'+q:''].join('\n').trim();
+  const text=['Mon suivi',...facts().map(([k,v])=>k+' : '+v),'',...rows.map(r=>line(r).join(', ')),meds.length?'\nMes médicaments :\n'+meds.map(medLine).join('\n'):'',q?'\nMes questions :\n'+q:''].join('\n').trim();
   try{
     if(navigator.share)await navigator.share({title:'Mon suivi',text});
     else{await navigator.clipboard.writeText(text);$('smsg').textContent='Rapport copié : colle-le dans un message.'}
@@ -545,10 +592,82 @@ $('osave').onclick=async()=>{
   }catch(e){$('omsg').textContent='Enregistrement impossible : essaie avec une photo en JPEG ou un PDF.'}
   $('osave').disabled=false;
 };
+const PK='suivi-prenom-v1',NK='suivi-naissance-v1',MK='suivi-meds-v1',CK='suivi-prises-v1';
+const MOMENTS=['Matin','Midi','Soir','Coucher'];
+let meds=[],prises={date:'',done:[]},editMed=null,moments=[];
+try{meds=JSON.parse(localStorage.getItem(MK))||[]}catch(e){}
+try{prises=JSON.parse(localStorage.getItem(CK))||prises}catch(e){}
+try{$('naissance').value=localStorage.getItem(NK)||''}catch(e){}
+function age(){
+  const v=$('naissance').value;if(!v)return null;
+  const t=iso(new Date()),a=Number(t.slice(0,4))-Number(v.slice(0,4))-(t.slice(5)<v.slice(5)?1:0);
+  return a>0&&a<120?a:null;
+}
+const medLine=m=>[m.nom,m.dosage,m.moments.join(', ').toLowerCase(),m.posologie].filter(Boolean).join(' · ');
+function saveMeds(list){localStorage.setItem(MK,JSON.stringify(list));meds=list;drawMeds()}
+function today(){if(prises.date!==iso(new Date()))prises={date:iso(new Date()),done:[]};return prises}
+function drawMom(){
+  const box=$('mmom');box.textContent='';
+  MOMENTS.forEach(n=>{const b=el('button',null,n);b.type='button';b.setAttribute('aria-pressed',moments.includes(n));
+    b.onclick=()=>{moments=moments.includes(n)?moments.filter(x=>x!==n):MOMENTS.filter(x=>x===n||moments.includes(x));drawMom()};box.append(b)});
+}
+function resetMed(){editMed=null;moments=[];$('mnom').value=$('mdose').value=$('mpos').value='';$('mtitle').textContent='Ajouter un médicament';$('mcancel').hidden=true;drawMom()}
+function drawMeds(){
+  const t=$('mtoday');t.textContent='';
+  MOMENTS.forEach(n=>{
+    const list=meds.filter(m=>m.moments.includes(n));if(!list.length)return;
+    const d=el('div','item');d.append(el('strong',null,n));
+    const row=el('div');
+    list.forEach(m=>{
+      const k=m.id+'|'+n,on=today().done.includes(k),b=el('button','take',(on?'✓ Pris : ':'À prendre : ')+m.nom);
+      b.type='button';b.setAttribute('aria-pressed',on);
+      b.onclick=()=>{const p=today();p.done=on?p.done.filter(x=>x!==k):[...p.done,k];try{localStorage.setItem(CK,JSON.stringify(p))}catch(e){}drawMeds()};
+      row.append(b);
+    });
+    d.append(row);t.append(d);
+  });
+  if(!t.firstChild)t.append(el('div','meta','Ajoute tes médicaments et le moment de la prise pour les cocher ici.'));
+  const l=$('mlist');l.textContent='';
+  meds.forEach(m=>{
+    const d=el('div','item');d.append(el('strong',null,m.nom),el('div',null,[m.dosage,m.moments.join(', ')].filter(Boolean).join(' · ')));
+    if(m.posologie)d.append(el('div','note',m.posologie));
+    const e=el('button',null,'Modifier');e.type='button';e.style.cssText='margin:8px 8px 0 0';
+    e.onclick=()=>{editMed=m.id;moments=[...m.moments];$('mnom').value=m.nom;$('mdose').value=m.dosage;$('mpos').value=m.posologie;$('mtitle').textContent='Modifier '+m.nom;$('mcancel').hidden=false;drawMom();$('mtitle').scrollIntoView()};
+    d.append(e,remover(()=>{saveMeds(meds.filter(x=>x.id!==m.id));if(editMed===m.id)resetMed()}));l.append(d);
+  });
+  if(!meds.length)l.append(el('div','meta','Aucun médicament enregistré.'));
+}
+$('msave').onclick=()=>{
+  const nom=$('mnom').value.trim();
+  if(!nom){$('mmsg').textContent='Indique le nom du médicament.';return}
+  const m={id:editMed||'m'+Date.now(),nom,dosage:$('mdose').value.trim(),posologie:$('mpos').value.trim(),moments:[...moments]};
+  try{saveMeds(editMed?meds.map(x=>x.id===editMed?m:x):[...meds,m]);resetMed();$('mmsg').textContent='Médicament enregistré.'}
+  catch(e){$('mmsg').textContent='Enregistrement impossible.'}
+};
+$('mcancel').onclick=resetMed;
+$('naissance').onchange=()=>{try{localStorage.setItem(NK,$('naissance').value)}catch(e){}report()};
+drawMom();drawMeds();
+document.querySelector('nav [data-go=meds]').addEventListener('click',drawMeds);
+function welcome(){
+  const p=$('prenom').value.trim();
+  $('hello').textContent=p?'Bonjour '+p:'Bonjour';
+  const years=age();
+  $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(years?' · '+years+' ans':'');
+  const box=$('wInfo');box.textContent='';
+  const add=(k,v)=>box.append(el('div','meta',k),el('b',null,v));
+  const w=rows.filter(r=>typeof r.poids==='number');
+  if(w.length)add('Poids actuel',fr(w[w.length-1].poids)+' kg'+(w.length>1?' ('+sign(w[w.length-1].poids-w[0].poids)+' kg)':''));
+  add('Prochain vendredi',$('next').textContent);
+  const x=[...rdv].sort((a,b)=>key(a).localeCompare(key(b))).find(x=>x.date>=iso(new Date()));
+  add('Prochain rendez-vous',x?full(x.date)+(x.time?' à '+x.time:'')+' · '+x.type:'Aucun');
+}
+try{$('prenom').value=localStorage.getItem(PK)||''}catch(e){}
+$('prenom').oninput=()=>{try{localStorage.setItem(PK,$('prenom').value)}catch(e){}report()};
+$('enter').onclick=()=>$('welcome').hidden=true;
 ready=true;rdvs();report();ordos().catch(()=>$('omsg').textContent='Les ordonnances ne peuvent pas être enregistrées ici.');
 $('status').textContent='Enregistré sur ce téléphone.';
 $('add').disabled=false;$('okTaille').disabled=false;
-refresh();tabs();
+refresh();tabs();welcome();
 navigator.storage?.persist?.();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
